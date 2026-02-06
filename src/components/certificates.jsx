@@ -30,7 +30,7 @@ export default function Certificates() {
           NumPy, Pandas, data cleaning, exploratory data analysis, and basic
           visualizations.
         </p>
-        <span className="issuer">NPTEL</span>
+        <span className="issuer">ISTDIO</span>
       </div>
 
       {/* Certificate 3 */}
@@ -50,7 +50,7 @@ export default function Certificates() {
           Built responsive web applications using HTML, CSS, JavaScript, and
           backend technologies, focusing on real-world development practices.
         </p>
-        <span className="issuer">Online Learning Platform</span>
+        <span className="issuer">GenZ</span>
       </div>
 
       {/* Certificate 5 */}
@@ -60,7 +60,16 @@ export default function Certificates() {
           Worked with structured datasets to analyze trends and create
           interactive dashboards using tools like Excel and Power BI.
         </p>
-        <span className="issuer">Self-Learning / Academic Projects</span>
+        <span className="issuer">ISTDIO</span>
+      </div>
+      {/* Certificate 6 */}
+      <div className="certificate-card">
+        <h3>Java using DSA</h3>
+        <p>
+          "Proficient in Java with a strong foundation in Data Structures and Algorithms, 
+          applying efficient problem-solving techniques to build optimized solutions."
+        </p>
+        <span className="issuer">NPTEL</span>
       </div>
     </motion.section>
   );
