@@ -6,10 +6,15 @@ import Projects from "./components/Projects";
 import Certificates from "./components/certificates";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
+import CustomCursor from "./components/CustomCursor";
+import ScrollToTop from "./components/ScrollToTop";
+
 
 function App() {
   return (
     <>
+      <CustomCursor />
+      <ScrollToTop />
       <Navbar />
       <Hero />
       <About />

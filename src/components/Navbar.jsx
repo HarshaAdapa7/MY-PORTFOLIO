@@ -5,7 +5,7 @@ export default function Navbar() {
 
   return (
     <nav className="navbar">
-      <h2 className="logo">Harsha Adapa</h2>
+      <div className="logo">Harsha Adapa</div>
 
       {/* Hamburger */}
       <div
