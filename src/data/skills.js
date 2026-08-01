@@ -1,0 +1,50 @@
+export const skillsData = {
+  programming: [
+    { name: "Python", level: 90, icon: "SiPython", color: "#3776AB" },
+    { name: "Java", level: 85, icon: "FaJava", color: "#007396" },
+    { name: "JavaScript", level: 90, icon: "SiJavascript", color: "#F7DF1E" },
+    { name: "TypeScript", level: 80, icon: "SiTypescript", color: "#3178C6" },
+    { name: "SQL", level: 85, icon: "SiPostgresql", color: "#4169E1" },
+  ],
+  frontend: [
+    { name: "React", level: 90, icon: "SiReact", color: "#61DAFB" },
+    { name: "Next.js", level: 75, icon: "SiNextdotjs", color: "#000000" },
+    { name: "HTML5", level: 95, icon: "SiHtml5", color: "#E34F26" },
+    { name: "CSS3", level: 90, icon: "SiCss3", color: "#1572B6" },
+    { name: "Tailwind CSS", level: 85, icon: "SiTailwindcss", color: "#06B6D4" },
+    { name: "Framer Motion", level: 80, icon: "SiFramer", color: "#0055FF" },
+  ],
+  backend: [
+    { name: "FastAPI", level: 85, icon: "SiFastapi", color: "#009688" },
+    { name: "Node.js", level: 85, icon: "SiNodedotjs", color: "#339933" },
+    { name: "Express.js", level: 85, icon: "SiExpress", color: "#000000" },
+    { name: "REST APIs", level: 90, icon: "SiPostman", color: "#FF6C37" },
+    { name: "Authentication (JWT)", level: 85, icon: "SiJsonwebtokens", color: "#000000" },
+    { name: "PostgreSQL", level: 80, icon: "SiPostgresql", color: "#4169E1" },
+  ],
+  aiMl: [
+    { name: "Machine Learning", level: 85, icon: "SiScikitlearn", color: "#F7931E" },
+    { name: "Deep Learning", level: 75, icon: "SiPytorch", color: "#EE4C2C" },
+    { name: "Scikit-learn", level: 85, icon: "SiScikitlearn", color: "#F7931E" },
+    { name: "PyTorch", level: 75, icon: "SiPytorch", color: "#EE4C2C" },
+    { name: "NumPy", level: 90, icon: "SiNumpy", color: "#013243" },
+    { name: "Pandas", level: 90, icon: "SiPandas", color: "#150458" },
+    { name: "Matplotlib", level: 85, icon: "SiPython", color: "#11557C" },
+  ],
+  cloudDevOps: [
+    { name: "Docker", level: 80, icon: "SiDocker", color: "#2496ED" },
+    { name: "Docker Compose", level: 75, icon: "SiDocker", color: "#2496ED" },
+    { name: "AWS (EC2, S3, IAM)", level: 75, icon: "SiAmazonwebservices", color: "#FF9900" },
+    { name: "Git", level: 90, icon: "SiGit", color: "#F05032" },
+    { name: "GitHub", level: 90, icon: "SiGithub", color: "#181717" },
+  ],
+  currentlyLearning: [
+    { name: "Generative AI", tag: "AI Paradigm", desc: "Diffusion Models, LLM Architecture, Fine-Tuning" },
+    { name: "Large Language Models (LLMs)", tag: "Core AI", desc: "Open-source & API LLM integrations" },
+    { name: "RAG (Retrieval-Augmented Gen)", tag: "Architecture", desc: "Hybrid Search, Chunking, Re-ranking" },
+    { name: "LangChain", tag: "Framework", desc: "Chains, Prompt Templates, Custom Loaders" },
+    { name: "LangGraph", tag: "Agentic AI", desc: "Stateful Multi-Agent Orchestration Graphs" },
+    { name: "AI Agents", tag: "Autonomous AI", desc: "Tool use, Reasoning loops (ReAct), Memory" },
+    { name: "Vector Databases", tag: "Database", desc: "ChromaDB, Pinecone, FAISS, Qdrant" },
+  ]
+};

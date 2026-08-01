@@ -1,91 +1,161 @@
 import { motion } from "framer-motion";
 import { Typewriter } from "react-simple-typewriter";
-import { FiMail, FiGithub, FiLinkedin, FiDownload } from "react-icons/fi";
+import { FiMail, FiGithub, FiLinkedin, FiArrowDownRight, FiCpu, FiMessageSquare } from "react-icons/fi";
 import profile from "../assets/profile.jpg";
 
 export default function Hero() {
   return (
-    <section id="home" className="hero">
-      {/* LEFT CONTENT */}
-      <motion.div
-        initial={{ opacity: 0, x: -50 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
-      >
-        <motion.h3 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
+    <section id="home" className="hero-section">
+      <div className="hero-container">
+        {/* LEFT HERO TEXT CONTENT */}
+        <motion.div
+          className="hero-text-content"
+          initial={{ opacity: 0, x: -50 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
         >
-          Welcome to my portfolio
-        </motion.h3>
-        
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.4 }}
-        >
-          Hi, I’m <br />
-          <span>
-            <Typewriter
-              words={["Harsha Adapa", "a Full Stack Developer", "a Data Analyst"]}
-              loop={true}
-              cursor
-              cursorStyle="_"
-              typeSpeed={70}
-              deleteSpeed={50}
-              delaySpeed={1500}
-            />
-          </span>
-        </motion.h1>
+          <motion.div
+            className="hero-badge-pill"
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          >
+            <span className="pulse-dot"></span>
+            <span className="badge-text"><FiCpu className="badge-icon" /> Aspiring AI & LLM Engineer</span>
+          </motion.div>
 
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.6 }}
-        >
-          B.Tech 2nd-year student at ANITS, passionate about building modern web applications,
-          data-driven systems, and AI-based solutions. I transform creative ideas into 
-          robust digital experiences.
-        </motion.p>
+          <motion.h1
+            className="hero-heading"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+          >
+            Hi, I’m <span className="gradient-text">Harsha Adapa</span>
+            <br />
+            <span className="typewriter-wrapper">
+              <Typewriter
+                words={[
+                  "AI Engineer",
+                  "LLM & RAG Architect",
+                  "Full Stack Developer",
+                  "Data Analyst"
+                ]}
+                loop={true}
+                cursor
+                cursorStyle="|"
+                typeSpeed={60}
+                deleteSpeed={40}
+                delaySpeed={1800}
+              />
+            </span>
+          </motion.h1>
 
-        <motion.div 
-          className="btn-group"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.8 }}
-        >
-          <a className="btn primary" href="#projects">
-            View Projects
-          </a>
+          <motion.p
+            className="hero-description"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.5 }}
+          >
+            B.Tech Computer Science student at <strong>ANITS</strong> building production-grade 
+            <strong> Machine Learning models, RAG document pipelines, FastAPI microservices</strong>, 
+            and scalable <strong>React applications</strong> targeting high-growth product companies and AI startups.
+          </motion.p>
 
-          <a className="btn" href="mailto:harshaadapa23@gmail.com">
-            <FiMail /> Contact Me
-          </a>
-          
-          <a className="btn" href="https://github.com/HarshaAdapa7" target="_blank" rel="noopener noreferrer">
-            <FiGithub />
-          </a>
-          
-          <a className="btn" href="https://www.linkedin.com/in/harsha-adapa-822b88359" target="_blank" rel="noopener noreferrer">
-            <FiLinkedin />
-          </a>
+          {/* QUICK METRICS */}
+          <motion.div
+            className="hero-metrics"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.6 }}
+          >
+            <div className="metric-pill">
+              <span className="metric-val">8.5</span>
+              <span className="metric-lbl">CGPA @ ANITS</span>
+            </div>
+            <div className="metric-pill">
+              <span className="metric-val">8+</span>
+              <span className="metric-lbl">Production Apps</span>
+            </div>
+            <div className="metric-pill">
+              <span className="metric-val">250+</span>
+              <span className="metric-lbl">DSA Problems Solved</span>
+            </div>
+          </motion.div>
+
+          {/* HERO BUTTON GROUP */}
+          <motion.div
+            className="hero-btn-group"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.7 }}
+          >
+            <a className="btn btn-primary glow-btn" href="#projects">
+              Explore Projects <FiArrowDownRight />
+            </a>
+
+            <a className="btn btn-secondary glass-btn" href="#contact">
+              <FiMail /> Contact Me
+            </a>
+
+            <div className="hero-social-icons">
+              <a
+                className="social-icon-btn"
+                href="https://github.com/HarshaAdapa7"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="GitHub Profile"
+              >
+                <FiGithub />
+              </a>
+
+              <a
+                className="social-icon-btn"
+                href="https://www.linkedin.com/in/harsha-adapa-822b88359"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="LinkedIn Profile"
+              >
+                <FiLinkedin />
+              </a>
+
+              <a
+                className="social-icon-btn"
+                href="https://wa.me/919515445632"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="WhatsApp Direct Chat"
+              >
+                <FiMessageSquare />
+              </a>
+            </div>
+          </motion.div>
         </motion.div>
-      </motion.div>
 
-      {/* RIGHT IMAGE */}
-      <motion.div 
-        className="profile-wrapper"
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.8, delay: 0.4, type: "spring", bounce: 0.4 }}
-      >
-        <img
-          src={profile}
-          alt="Adapa Harsha Profile"
-          className="profile-img"
-        />
-      </motion.div>
+        {/* RIGHT HERO PROFILE AVATAR WITH GLOWING AI RINGS */}
+        <motion.div
+          className="hero-avatar-wrapper"
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.8, delay: 0.4, type: "spring", bounce: 0.3 }}
+        >
+          <div className="avatar-ambient-glow"></div>
+          <div className="avatar-border-ring"></div>
+          
+          <div className="avatar-card glass-card">
+            <img
+              src={profile}
+              alt="Harsha Adapa - AI Engineer"
+              className="hero-avatar-img"
+            />
+            <div className="avatar-floating-badge top-right">
+              <span>🚀 PyTorch & RAG</span>
+            </div>
+            <div className="avatar-floating-badge bottom-left">
+              <span>⚡ Full Stack React & FastAPI</span>
+            </div>
+          </div>
+        </motion.div>
+      </div>
     </section>
   );
 }

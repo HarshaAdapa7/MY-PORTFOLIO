@@ -1,125 +1,135 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { FiExternalLink, FiGithub } from "react-icons/fi";
+import { projectsData } from "../data/projects";
+import { FiExternalLink, FiGithub, FiLayers, FiInfo, FiCode } from "react-icons/fi";
 import Tilt from "react-parallax-tilt";
-
-const projectsList = [
-  {
-    title: "📰 Fake News Detection System",
-    desc: "ML-based fake news classification using NLP, TF-IDF and SVM with a Streamlit web interface for real-time predictions.",
-    tags: ["NLP", "ML", "SVM", "TF-IDF", "Streamlit"],
-    demo: "https://news-detection-fake-real.onrender.com",
-    github: "https://github.com/HarshaAdapa7/NEWS-DETECTION-FAKE-REAL-",
-  },
-  {
-    title: "🚦 Traffic Management System",
-    desc: "AI-powered real-time traffic monitoring dashboard with queue-based simulation and 4-way intersection matrix logic.",
-    tags: ["Python", "OpenCV", "AI", "Traffic Simulation"],
-    github: "https://github.com/HarshaAdapa7/Trafic-Management-System-",
-  },
-  {
-    title: "🏥 Arogya Mitra",
-    desc: "AI-based healthcare assistant with multilingual voice/text, hospital discovery, medicine reminders using Azure AI.",
-    tags: ["Azure AI", "NLP", "Speech", "Healthcare"],
-    demo: "https://1drv.ms/v/c/11e9fc7af942e3f1/IQBW5KPC7IiNSoM1W-Bzxh1IAak3eFN8XW6L9Umr_sEjjZc",
-  },
-  {
-    title: "✍️ Blogging Platform",
-    desc: "A premium social blogging ecosystem featuring real-time live viewer counts, floating clap animations, and AI voice dictation support.",
-    tags: ["JavaScript", "React", "Node.js", "AI", "Real-Time"],
-    github: "https://github.com/HarshaAdapa7/Blogging-Platform",
-  },
-  {
-    title: "🌍 Earthquake Analysis",
-    desc: "Power BI dashboards visualizing global earthquake trends, magnitude, frequency and geographic impact.",
-    tags: ["Power BI", "Analytics", "Visualization"],
-    demo: "https://drive.google.com/drive/folders/1qrqvhexYQeRKScBehFwiPXiQ6ZmkNppI",
-    github: "https://github.com/HarshaAdapa7/Earth-Quake-Analysis",
-  },
-  {
-    title: "📝 Quiz Application",
-    desc: "Interactive student evaluation dashboard with comprehensive profile analytics and secure API backend integrations.",
-    tags: ["JavaScript", "Backend API", "Education"],
-    github: "https://github.com/HarshaAdapa7/quiz-application-",
-  },
-  {
-    title: "🛒 E-commerce Platform",
-    desc: "Robust online shopping interface handling product listings, secure interactions, and smooth user checkout experiences.",
-    tags: ["JavaScript", "React", "E-commerce"],
-    github: "https://github.com/HarshaAdapa7/E-commerce",
-  },
-  {
-    title: "🐉 Dragon Game",
-    desc: "A fun and interactive game built locally using Python for entertainment and learning physics-based movements.",
-    tags: ["Python", "Game Dev", "PyGame"],
-    github: "https://github.com/HarshaAdapa7/Dragon-Game",
-  }
-];
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.15 },
-  },
-};
-
-const cardVariant = {
-  hidden: { opacity: 0, y: 50 },
-  visible: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 100 } },
-};
+import ProjectModal from "./ProjectModal";
 
 export default function Projects() {
+  const [activeCategory, setActiveCategory] = useState("Featured Projects");
+  const [selectedProject, setSelectedProject] = useState(null);
+
+  const categories = ["Featured Projects", "Currently Building", "Upcoming Projects", "All Projects"];
+
+  const filteredProjects = activeCategory === "All Projects"
+    ? projectsData
+    : projectsData.filter((p) => p.category === activeCategory);
+
   return (
-    <motion.section
-      id="projects"
-      variants={containerVariants}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.1 }}
-    >
-      <h2>Featured Projects</h2>
+    <section id="projects" className="projects-section">
+      <div className="section-header center">
+        <span className="section-subtitle"><FiCode /> Engineering Portfolio</span>
+        <h2 className="section-title">Projects & System Architecture</h2>
+        <p className="section-description">
+          Production web applications, machine learning detection pipelines, healthcare assistants, 
+          and currently building RAG document agents.
+        </p>
+      </div>
 
-      <div className="grid-container">
-        {projectsList.map((proj, idx) => (
-          <motion.div variants={cardVariant} key={idx} style={{ height: "100%" }}>
-            <Tilt 
-              tiltMaxAngleX={8} 
-              tiltMaxAngleY={8} 
-              glareEnable={true} 
-              glareMaxOpacity={0.15} 
-              glareColor="#22d3ee" 
-              glarePosition="all"
-              scale={1.02}
-              transitionSpeed={400}
-              style={{ height: "100%" }}
+      {/* CATEGORY TABS */}
+      <div className="project-tabs">
+        {categories.map((cat) => (
+          <button
+            key={cat}
+            className={`project-tab-btn ${activeCategory === cat ? "active" : ""}`}
+            onClick={() => setActiveCategory(cat)}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      {/* PROJECTS GRID */}
+      <div className="projects-grid">
+        {filteredProjects.map((project, idx) => (
+          <motion.div
+            key={project.id || idx}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: idx * 0.08 }}
+          >
+            <Tilt
+              tiltMaxAngleX={6}
+              tiltMaxAngleY={6}
+              glareEnable={true}
+              glareMaxOpacity={0.1}
+              glareColor="#22d3ee"
+              scale={1.01}
             >
-              <div className="card" style={{ height: "100%" }}>
-                <h3>{proj.title}</h3>
-                <p>{proj.desc}</p>
-
-                <div className="card-footer">
-                  {proj.tags.map((tag, i) => (
-                    <span className="tag" key={i}>{tag}</span>
-                  ))}
+              <div className="glass-card project-card">
+                {/* THUMBNAIL */}
+                <div className="project-thumbnail-wrapper">
+                  <img src={project.thumbnail} alt={project.title} className="project-img" />
+                  <div className="project-status-badge">{project.status}</div>
                 </div>
 
-                <div className="card-actions">
-                  {proj.demo && (
-                    <a className="action-btn" href={proj.demo} target="_blank" rel="noopener noreferrer">
-                      <FiExternalLink /> Live Demo
-                    </a>
-                  )}
-                  {proj.github && (
-                    <a className="action-btn" href={proj.github} target="_blank" rel="noopener noreferrer">
-                      <FiGithub /> Source Code
-                    </a>
-                  )}
+                {/* CONTENT */}
+                <div className="project-card-body">
+                  <h3>{project.title}</h3>
+
+                  <div className="problem-solution-box">
+                    <p className="problem-text">
+                      <strong>Problem:</strong> {project.problem}
+                    </p>
+                    <p className="solution-text">
+                      <strong>Solution:</strong> {project.solution}
+                    </p>
+                  </div>
+
+                  {/* TECH TAGS */}
+                  <div className="project-tech-tags">
+                    {project.tags.map((tag, i) => (
+                      <span className="tech-pill" key={i}>{tag}</span>
+                    ))}
+                  </div>
+
+                  {/* ACTIONS */}
+                  <div className="project-card-actions">
+                    {project.github && (
+                      <a
+                        className="btn-action"
+                        href={project.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="GitHub Repository"
+                      >
+                        <FiGithub /> GitHub
+                      </a>
+                    )}
+                    {project.demo && (
+                      <a
+                        className="btn-action primary"
+                        href={project.demo}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Live Demo"
+                      >
+                        <FiExternalLink /> Live Demo
+                      </a>
+                    )}
+                    <button
+                      className="btn-action architecture-btn"
+                      onClick={() => setSelectedProject(project)}
+                      title="View System Architecture Diagram"
+                    >
+                      <FiLayers /> Architecture
+                    </button>
+                  </div>
                 </div>
               </div>
             </Tilt>
           </motion.div>
         ))}
       </div>
-    </motion.section>
+
+      {/* ARCHITECTURE MODAL POPUP */}
+      {selectedProject && (
+        <ProjectModal
+          project={selectedProject}
+          onClose={() => setSelectedProject(null)}
+        />
+      )}
+    </section>
   );
 }
