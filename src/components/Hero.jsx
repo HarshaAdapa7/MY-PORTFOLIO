@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Typewriter } from "react-simple-typewriter";
-import { FiMail, FiGithub, FiLinkedin, FiArrowDownRight, FiCpu, FiMessageSquare } from "react-icons/fi";
+import { FiMail, FiGithub, FiLinkedin, FiArrowDownRight, FiCpu, FiMessageSquare, FiZap, FiCode, FiActivity } from "react-icons/fi";
+import Tilt from "react-parallax-tilt";
 import profile from "../assets/profile.jpg";
 
 export default function Hero() {
@@ -78,7 +79,7 @@ export default function Hero() {
             </div>
             <div className="metric-pill">
               <span className="metric-val">250+</span>
-              <span className="metric-lbl">DSA Problems Solved</span>
+              <span className="metric-lbl">DSA Solved</span>
             </div>
           </motion.div>
 
@@ -131,29 +132,48 @@ export default function Hero() {
           </motion.div>
         </motion.div>
 
-        {/* RIGHT HERO PROFILE AVATAR WITH GLOWING AI RINGS */}
+        {/* RIGHT HERO PROFILE AVATAR WITH 3D TILT & ROTATING GLOWING AURA */}
         <motion.div
           className="hero-avatar-wrapper"
-          initial={{ opacity: 0, scale: 0.8 }}
+          initial={{ opacity: 0, scale: 0.85 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, delay: 0.4, type: "spring", bounce: 0.3 }}
         >
-          <div className="avatar-ambient-glow"></div>
-          <div className="avatar-border-ring"></div>
+          {/* Animated 3D Rotating Glow Aura */}
+          <div className="avatar-3d-aura"></div>
           
-          <div className="avatar-card glass-card">
-            <img
-              src={profile}
-              alt="Harsha Adapa - AI Engineer"
-              className="hero-avatar-img"
-            />
-            <div className="avatar-floating-badge top-right">
-              <span>🚀 PyTorch & RAG</span>
+          <Tilt
+            perspective={1000}
+            tiltMaxAngleX={12}
+            tiltMaxAngleY={12}
+            glareEnable={true}
+            glareMaxOpacity={0.2}
+            glareColor="#38bdf8"
+            scale={1.03}
+            transitionSpeed={1000}
+            style={{ width: "100%", display: "flex", justifyContent: "center" }}
+          >
+            <div className="avatar-card glass-card 3d-card">
+              <div className="avatar-image-frame">
+                <img
+                  src={profile}
+                  alt="Harsha Adapa - AI Engineer"
+                  className="hero-avatar-img"
+                />
+              </div>
+
+              {/* Floating 3D Tech Badges */}
+              <div className="avatar-floating-badge top-right float-anim-1">
+                <FiZap className="badge-icon-cyan" /> <span>PyTorch & RAG</span>
+              </div>
+              <div className="avatar-floating-badge bottom-left float-anim-2">
+                <FiCode className="badge-icon-purple" /> <span>React & FastAPI</span>
+              </div>
+              <div className="avatar-floating-badge top-left float-anim-3">
+                <FiActivity className="badge-icon-pink" /> <span>AI Models</span>
+              </div>
             </div>
-            <div className="avatar-floating-badge bottom-left">
-              <span>⚡ Full Stack React & FastAPI</span>
-            </div>
-          </div>
+          </Tilt>
         </motion.div>
       </div>
     </section>
