@@ -47,7 +47,7 @@ export default function Navbar() {
         {/* LOGO */}
         <a href="#home" className="nav-logo">
           <span className="logo-icon"><FiCpu /></span>
-          <span className="logo-text">Harsha<span className="logo-accent">.AI</span></span>
+          <span className="logo-text">Harsha <span className="logo-accent">Adapa</span></span>
         </a>
 
         {/* DESKTOP NAV LINKS */}

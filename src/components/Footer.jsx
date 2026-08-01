@@ -5,7 +5,7 @@ export default function Footer() {
     <footer className="footer-container glass-card">
       <div className="footer-content center">
         <a href="#home" className="footer-logo">
-          <FiCpu /> Harsha<span className="logo-accent">.AI</span>
+          <FiCpu /> Harsha <span className="logo-accent">Adapa</span>
         </a>
         <p className="footer-bio">
           Building intelligent AI systems, RAG architecture pipelines, and full-stack web applications.

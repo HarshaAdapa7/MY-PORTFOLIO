@@ -157,20 +157,9 @@ export default function Hero() {
               <div className="avatar-image-frame">
                 <img
                   src={profile}
-                  alt="Harsha Adapa - AI Engineer"
+                  alt="Harsha Adapa"
                   className="hero-avatar-img"
                 />
-              </div>
-
-              {/* Floating 3D Tech Badges */}
-              <div className="avatar-floating-badge top-right float-anim-1">
-                <FiZap className="badge-icon-cyan" /> <span>PyTorch & RAG</span>
-              </div>
-              <div className="avatar-floating-badge bottom-left float-anim-2">
-                <FiCode className="badge-icon-purple" /> <span>React & FastAPI</span>
-              </div>
-              <div className="avatar-floating-badge top-left float-anim-3">
-                <FiActivity className="badge-icon-pink" /> <span>AI Models</span>
               </div>
             </div>
           </Tilt>
