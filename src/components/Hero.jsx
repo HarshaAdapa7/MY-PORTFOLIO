@@ -144,12 +144,12 @@ export default function Hero() {
           
           <Tilt
             perspective={1000}
-            tiltMaxAngleX={12}
-            tiltMaxAngleY={12}
+            tiltMaxAngleX={10}
+            tiltMaxAngleY={10}
             glareEnable={true}
-            glareMaxOpacity={0.2}
+            glareMaxOpacity={0.06}
             glareColor="#38bdf8"
-            scale={1.03}
+            scale={1.02}
             transitionSpeed={1000}
             style={{ width: "100%", display: "flex", justifyContent: "center" }}
           >
