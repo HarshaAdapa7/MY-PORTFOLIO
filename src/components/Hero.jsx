@@ -70,7 +70,7 @@ export default function Hero() {
             transition={{ duration: 0.5, delay: 0.6 }}
           >
             <div className="metric-pill">
-              <span className="metric-val">8.5</span>
+              <span className="metric-val">9.36</span>
               <span className="metric-lbl">CGPA @ ANITS</span>
             </div>
             <div className="metric-pill">
@@ -78,7 +78,7 @@ export default function Hero() {
               <span className="metric-lbl">Production Apps</span>
             </div>
             <div className="metric-pill">
-              <span className="metric-val">250+</span>
+              <span className="metric-val">300+</span>
               <span className="metric-lbl">DSA Solved</span>
             </div>
           </motion.div>

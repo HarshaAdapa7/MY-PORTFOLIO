@@ -3,7 +3,7 @@ export const educationData = {
   institution: "Anil Neerukonda Institute of Technology and Sciences (ANITS)",
   location: "Visakhapatnam, Andhra Pradesh, India",
   duration: "2023 - 2027",
-  cgpa: "8.5 / 10.0 (Current)",
+  cgpa: "9.36 / 10.0 (Current)",
   graduationYear: "2027",
   status: "In Progress (2nd Year)",
   relevantCoursework: [

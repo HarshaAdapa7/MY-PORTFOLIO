@@ -82,7 +82,7 @@ export const achievementsData = [
     title: "Competitive Algorithm Contestant",
     organization: "LeetCode / HackerRank / College Contests",
     date: "Ongoing",
-    description: "Active problem solver with 250+ solved algorithm challenges focusing on Dynamic Programming, Graph algorithms, Trees, and Array manipulation.",
+    description: "Active problem solver with 300+ solved algorithm challenges focusing on Dynamic Programming, Graph algorithms, Trees, and Array manipulation.",
     certificateUrl: "#",
     badge: "Active Contender",
     icon: "FiCode"
