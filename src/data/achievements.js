@@ -1,3 +1,17 @@
+export const featuredAchievement = {
+  id: "anits-hackathon-finalist",
+  badge: "🏆 Featured Achievement",
+  title: "AI & Smart Automation Hackathon Finalist",
+  organization: "ANITS Innovation Cell",
+  date: "2024",
+  project: "AI-Powered Traffic Management System",
+  team: "Lead Developer & System Architect",
+  impact: "Engineered a working 4-way intersection computer vision simulation prototype within a 24-hour hackathon, receiving finalist distinction for real-world urban utility.",
+  description: "Designed a real-time computer vision queue density evaluator using OpenCV that dynamically calculates lane congestion and recalculates green-light signal timings to optimize traffic flow.",
+  certificateUrl: "#",
+  tags: ["Computer Vision", "OpenCV", "AI Simulation", "Hackathon Finalist"]
+};
+
 export const achievementsData = [
   {
     id: "gcp-genai",
@@ -5,7 +19,7 @@ export const achievementsData = [
     title: "Generative AI & Cloud Computing Foundations",
     organization: "Google Cloud",
     date: "2024",
-    description: "Completed comprehensive program covering Generative AI concepts, LLM foundations, transformer architecture basics, cloud computing infrastructure, and responsible AI deployment principles.",
+    description: "Completed curriculum covering Generative AI foundations, Large Language Model architectures, cloud computing infrastructure, and responsible AI deployment principles.",
     certificateUrl: "#",
     badge: "Google Cloud Certified",
     icon: "SiGooglecloud"
@@ -27,7 +41,7 @@ export const achievementsData = [
     title: "Python for Data Science & Analytics",
     organization: "ISTDIO",
     date: "2024",
-    description: "Gained hands-on experience with Python data manipulation libraries (NumPy, Pandas), EDA techniques, statistical analysis, and data visualization best practices.",
+    description: "Hands-on data analysis with Python (NumPy, Pandas), exploratory data analysis (EDA), statistical preprocessing, and data visualization best practices.",
     certificateUrl: "#",
     badge: "Data Science Specialization",
     icon: "SiPython"
@@ -38,7 +52,7 @@ export const achievementsData = [
     title: "Programming in Java & Data Structures",
     organization: "NPTEL / IIT",
     date: "2024",
-    description: "Rigorous coursework focusing on object-oriented programming, data structures (Trees, Graphs, Hash Maps), sorting/searching algorithms, and memory optimization in Java.",
+    description: "Comprehensive coursework in object-oriented programming, data structures (Trees, Graphs, Hash Maps), algorithm design, and memory optimization in Java.",
     certificateUrl: "#",
     badge: "Elite Certification",
     icon: "FaJava"
@@ -49,7 +63,7 @@ export const achievementsData = [
     title: "Full Stack Web Development",
     organization: "GenZ Tech Academy",
     date: "2024",
-    description: "Built scalable web applications using modern JavaScript, React, Node.js, RESTful API design, database modeling, and deployment strategies.",
+    description: "Built full-stack web applications using modern JavaScript, React, Node.js, RESTful API design, database modeling, and deployment strategies.",
     certificateUrl: "#",
     badge: "Full Stack Certified",
     icon: "SiReact"
@@ -71,7 +85,7 @@ export const achievementsData = [
     title: "AI & Smart Automation Hackathon Finalist",
     organization: "ANITS Innovation Cell",
     date: "2024",
-    description: "Designed and prototyped an AI-based automated queue traffic evaluation model within a 24-hour hackathon, winning top recognition for real-world impact.",
+    description: "Prototyped a real-time computer vision queue density evaluator for urban intersections during a 24-hour hackathon, winning finalist honors.",
     certificateUrl: "#",
     badge: "Hackathon Finalist",
     icon: "FiAward"
@@ -79,21 +93,21 @@ export const achievementsData = [
   {
     id: "coding-contest",
     category: "Coding Contests",
-    title: "Competitive Algorithm Contestant",
-    organization: "LeetCode / HackerRank / College Contests",
+    title: "Competitive Algorithm Solver (300+ Problems)",
+    organization: "LeetCode / HackerRank / Campus Contests",
     date: "Ongoing",
-    description: "Active problem solver with 300+ solved algorithm challenges focusing on Dynamic Programming, Graph algorithms, Trees, and Array manipulation.",
+    description: "Solved 300+ algorithmic challenges focusing on Dynamic Programming, Graph algorithms, Trees, Arrays, and String manipulation with optimal time/space complexity.",
     certificateUrl: "#",
-    badge: "Active Contender",
+    badge: "300+ Solved",
     icon: "FiCode"
   },
   {
     id: "open-source",
     category: "Open Source",
-    title: "Open Source Contributor",
+    title: "Open Source Contributor & Maintainer",
     organization: "GitHub Community",
     date: "2024 - Present",
-    description: "Active contributor to web applications and developer tools repositories. Maintainer of several student utility and AI demo repositories.",
+    description: "Active contributor and maintainer of open source developer tools, machine learning demos, and web utility repositories.",
     certificateUrl: "https://github.com/HarshaAdapa7",
     badge: "Open Source",
     icon: "SiGithub"

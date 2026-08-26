@@ -5,13 +5,14 @@ import ThemeToggle from "./ThemeToggle";
 
 const navLinks = [
   { name: "Home", href: "#home" },
+  { name: "About", href: "#about" },
   { name: "Skills", href: "#skills" },
   { name: "Projects", href: "#projects" },
   { name: "GitHub", href: "#github" },
-  { name: "Roadmap", href: "#roadmap" },
-  { name: "Experience", href: "#experience" },
   { name: "Achievements", href: "#achievements" },
+  { name: "Experience", href: "#experience" },
   { name: "Education", href: "#education" },
+  { name: "Roadmap", href: "#roadmap" },
   { name: "Contact", href: "#contact" },
 ];
 

@@ -1,15 +1,21 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { projectsData } from "../data/projects";
-import { FiExternalLink, FiGithub, FiLayers, FiInfo, FiCode } from "react-icons/fi";
+import { FiExternalLink, FiGithub, FiLayers, FiCode, FiStar, FiCheckCircle } from "react-icons/fi";
 import Tilt from "react-parallax-tilt";
 import ProjectModal from "./ProjectModal";
 
 export default function Projects() {
-  const [activeCategory, setActiveCategory] = useState("Featured Projects");
+  const [activeCategory, setActiveCategory] = useState("Featured AI Projects");
   const [selectedProject, setSelectedProject] = useState(null);
 
-  const categories = ["Featured Projects", "Currently Building", "Upcoming Projects", "All Projects"];
+  const categories = [
+    "Featured AI Projects",
+    "Machine Learning Projects",
+    "Full-Stack Projects",
+    "Currently Building",
+    "All Projects"
+  ];
 
   const filteredProjects = activeCategory === "All Projects"
     ? projectsData
@@ -19,10 +25,10 @@ export default function Projects() {
     <section id="projects" className="projects-section">
       <div className="section-header center">
         <span className="section-subtitle"><FiCode /> Engineering Portfolio</span>
-        <h2 className="section-title">Projects & System Architecture</h2>
+        <h2 className="section-title">AI & Software Projects</h2>
         <p className="section-description">
-          Production web applications, machine learning detection pipelines, healthcare assistants, 
-          and currently building RAG document agents.
+          Real-world machine learning pipelines, computer vision systems, healthcare assistants, 
+          and production full-stack platforms with verifiable architecture and measurable results.
         </p>
       </div>
 
@@ -47,21 +53,26 @@ export default function Projects() {
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: idx * 0.08 }}
+            transition={{ duration: 0.45, delay: idx * 0.07 }}
           >
             <Tilt
               tiltMaxAngleX={6}
               tiltMaxAngleY={6}
               glareEnable={true}
-              glareMaxOpacity={0.1}
+              glareMaxOpacity={0.08}
               glareColor="#22d3ee"
               scale={1.01}
             >
-              <div className="glass-card project-card">
+              <div className={`glass-card project-card ${project.flagship ? "flagship-card" : ""}`}>
                 {/* THUMBNAIL */}
                 <div className="project-thumbnail-wrapper">
                   <img src={project.thumbnail} alt={project.title} className="project-img" />
-                  <div className="project-status-badge">{project.status}</div>
+                  <div className="project-badges-overlay">
+                    {project.flagship && (
+                      <span className="flagship-badge"><FiStar /> Flagship Project</span>
+                    )}
+                    <span className="project-status-badge">{project.status}</span>
+                  </div>
                 </div>
 
                 {/* CONTENT */}
@@ -76,6 +87,18 @@ export default function Projects() {
                       <strong>Solution:</strong> {project.solution}
                     </p>
                   </div>
+
+                  {/* KEY METRICS PREVIEW */}
+                  {project.metrics && project.metrics.length > 0 && (
+                    <div className="project-metrics-preview">
+                      {project.metrics.slice(0, 2).map((m, i) => (
+                        <div key={i} className="metric-chip">
+                          <span className="chip-label">{m.label}:</span>
+                          <span className="chip-val">{m.value}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
 
                   {/* TECH TAGS */}
                   <div className="project-tech-tags">
@@ -94,7 +117,7 @@ export default function Projects() {
                         rel="noopener noreferrer"
                         title="GitHub Repository"
                       >
-                        <FiGithub /> GitHub
+                        <FiGithub /> Code
                       </a>
                     )}
                     {project.demo && (

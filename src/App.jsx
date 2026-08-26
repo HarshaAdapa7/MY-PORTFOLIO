@@ -2,13 +2,14 @@ import CanvasBackground3D from "./components/CanvasBackground3D";
 import ScrollProgress from "./components/ScrollProgress";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
+import About from "./components/About";
 import Skills from "./components/Skills";
 import Projects from "./components/Projects";
 import GithubRepos from "./components/GithubRepos";
-import Roadmap from "./components/Roadmap";
-import Experience from "./components/Experience";
 import Achievements from "./components/Achievements";
+import Experience from "./components/Experience";
 import Education from "./components/Education";
+import Roadmap from "./components/Roadmap";
 import ResumeSection from "./components/ResumeSection";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
@@ -30,16 +31,17 @@ export default function App() {
       {/* Header & Navigation */}
       <Navbar />
 
-      {/* Main Content Sections */}
+      {/* Main Content Sections in Recruiter-First Order */}
       <main>
         <Hero />
+        <About />
         <Skills />
         <Projects />
         <GithubRepos />
-        <Roadmap />
-        <Experience />
         <Achievements />
+        <Experience />
         <Education />
+        <Roadmap />
         <ResumeSection />
         <Contact />
       </main>

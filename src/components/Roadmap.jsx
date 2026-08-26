@@ -1,11 +1,11 @@
 import { motion } from "framer-motion";
 import { roadmapData } from "../data/roadmap";
-import { FiCheckCircle, FiClock, FiTarget, FiMapPin } from "react-icons/fi";
+import { FiCheckCircle, FiClock, FiTarget, FiMapPin, FiArrowRight } from "react-icons/fi";
 
 const stageIcons = {
   Completed: FiCheckCircle,
-  "In Progress": FiClock,
-  Planned: FiTarget,
+  Current: FiClock,
+  "Advanced AI Track": FiTarget,
 };
 
 export default function Roadmap() {
@@ -15,8 +15,8 @@ export default function Roadmap() {
         <span className="section-subtitle"><FiMapPin /> Learning Trajectory</span>
         <h2 className="section-title">AI Engineer Roadmap</h2>
         <p className="section-description">
-          A structured multi-stage progression tracking mastered fundamentals, active skill acquisition, 
-          and planned specialization in Generative AI and Autonomous Agentic Architectures.
+          A structured progression from core programming and backend fundamentals to applied machine learning 
+          and advanced generative AI / multi-agent systems.
         </p>
       </div>
 
@@ -28,24 +28,41 @@ export default function Roadmap() {
             <motion.div
               key={stageItem.stage}
               className="roadmap-stage-card glass-card"
-              initial={{ opacity: 0, x: stageIdx % 2 === 0 ? -40 : 40 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: stageIdx * 0.15 }}
+              transition={{ duration: 0.5, delay: stageIdx * 0.12 }}
             >
               {/* STAGE HEADER */}
               <div className="stage-header">
-                <div className="stage-icon-circle" style={{ background: `${stageItem.color}20`, color: stageItem.color }}>
+                <div className="stage-icon-circle" style={{ background: `${stageItem.color}18`, color: stageItem.color }}>
                   <Icon />
                 </div>
                 <div className="stage-title-info">
-                  <div className="stage-badge" style={{ background: `${stageItem.color}15`, color: stageItem.color, borderColor: `${stageItem.color}40` }}>
+                  <div className="stage-badge" style={{ background: `${stageItem.color}15`, color: stageItem.color, borderColor: `${stageItem.color}35` }}>
                     {stageItem.badge}
                   </div>
                   <h3>Stage {stageIdx + 1}: {stageItem.stage}</h3>
                   <p className="stage-subtitle">{stageItem.title}</p>
                 </div>
               </div>
+
+              {/* STEP PROGRESSION BAR (FOR ADVANCED TRACK) */}
+              {stageItem.progression && (
+                <div className="roadmap-progression-flow">
+                  <div className="flow-title">Learning Track Sequence:</div>
+                  <div className="flow-steps-container">
+                    {stageItem.progression.map((step, idx) => (
+                      <div key={idx} className="flow-step-item">
+                        <span className="flow-step-badge">{step}</span>
+                        {idx < stageItem.progression.length - 1 && (
+                          <FiArrowRight className="flow-arrow" />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* SKILLS GRID INSIDE STAGE */}
               <div className="stage-skills-grid">
