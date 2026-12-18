@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   FiPrinter,
@@ -16,8 +16,19 @@ import { projectsData } from "../data/projects";
 import { educationTimeline } from "../data/education";
 import { hackathonWins, certificationsData } from "../data/achievements";
 
-export default function ResumeSection() {
+export default function ResumeSection({ externalOpenATS, onCloseExternalATS }) {
   const [showFullATS, setShowFullATS] = useState(false);
+
+  useEffect(() => {
+    if (externalOpenATS) {
+      setShowFullATS(true);
+    }
+  }, [externalOpenATS]);
+
+  const closeATS = () => {
+    setShowFullATS(false);
+    onCloseExternalATS?.();
+  };
 
   const handlePrintResume = () => {
     setShowFullATS(true);
@@ -128,7 +139,7 @@ export default function ResumeSection() {
       {/* FULL ATS RESUME VIEWER & PRINT MODAL */}
       <AnimatePresence>
         {showFullATS && (
-          <div className="modal-overlay ats-modal-overlay" onClick={() => setShowFullATS(false)}>
+          <div className="modal-overlay ats-modal-overlay" onClick={closeATS}>
             <motion.div
               className="ats-resume-modal"
               initial={{ opacity: 0, y: 20, scale: 0.96 }}
@@ -145,7 +156,7 @@ export default function ResumeSection() {
                   <button
                     type="button"
                     className="modal-close-btn"
-                    onClick={() => setShowFullATS(false)}
+                    onClick={closeATS}
                     aria-label="Close Resume Preview"
                   >
                     <FiX />

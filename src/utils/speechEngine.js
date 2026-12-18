@@ -1,7 +1,6 @@
 /**
  * Browser Web Speech API helper for Harsha's Speaking Portrait & AI Copilot.
- * Picks a natural English voice when available and falls back cleanly to timed
- * captions if speechSynthesis is unsupported in the current environment.
+ * Detects autoplay blocks cleanly so Hero can auto-start on open or on first gesture.
  */
 
 export function isSpeechSupported() {
@@ -33,10 +32,14 @@ export function stopSpeaking() {
   }
 }
 
-export function speakText(text, { rate = 1.0, pitch = 1.0, onEnd, onError } = {}) {
+export function speakText(
+  text,
+  { rate = 1.0, pitch = 1.0, onStart, onEnd, onBlocked, onError } = {}
+) {
   if (!isSpeechSupported()) {
     const words = text.split(/\s+/).length;
     const approxMs = Math.max(1800, Math.min(9000, words * 330));
+    onStart?.();
     const timer = setTimeout(() => onEnd?.(), approxMs);
     return () => clearTimeout(timer);
   }
@@ -49,24 +52,47 @@ export function speakText(text, { rate = 1.0, pitch = 1.0, onEnd, onError } = {}
   utterance.rate = rate;
   utterance.pitch = pitch;
 
-  let finished = false;
+  let settled = false;
+  let started = false;
+
+  utterance.onstart = () => {
+    started = true;
+    onStart?.();
+  };
+
   utterance.onend = () => {
-    if (!finished) {
-      finished = true;
+    if (!settled) {
+      settled = true;
       onEnd?.();
     }
   };
-  utterance.onerror = () => {
-    if (!finished) {
-      finished = true;
-      onError ? onError() : onEnd?.();
+
+  utterance.onerror = (event) => {
+    if (settled) return;
+    settled = true;
+    if (event?.error === "not-allowed" && onBlocked) {
+      onBlocked();
+    } else if (onError) {
+      onError(event);
+    } else {
+      onEnd?.();
     }
   };
 
   window.speechSynthesis.speak(utterance);
 
+  // Guard for browsers that silently drop autoplay speechSynthesis without firing onerror
+  const guardTimer = setTimeout(() => {
+    if (!started && !settled && !window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
+      settled = true;
+      if (onBlocked) onBlocked();
+      else onEnd?.();
+    }
+  }, 550);
+
   return () => {
-    finished = true;
+    settled = true;
+    clearTimeout(guardTimer);
     window.speechSynthesis.cancel();
   };
 }

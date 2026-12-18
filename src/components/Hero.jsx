@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Typewriter } from "react-simple-typewriter";
 import {
@@ -20,30 +20,30 @@ import profile from "../assets/profile.jpg";
 import { profileData } from "../data/profile";
 import { speakText, stopSpeaking } from "../utils/speechEngine";
 
-export default function Hero({ onOpenAI }) {
+export default function Hero({ onOpenAI, voiceRequest }) {
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [awaitingGesture, setAwaitingGesture] = useState(false);
+  const [autoIntroEnabled, setAutoIntroEnabled] = useState(() => {
+    if (typeof window === "undefined") return true;
+    return localStorage.getItem("harsha_auto_intro") !== "false";
+  });
   const [introMode, setIntroMode] = useState("quick"); // "quick" | "technical"
   const [sentenceIndex, setSentenceIndex] = useState(0);
   const speakingSessionRef = useRef(0);
+  const hasAutoTriedRef = useRef(false);
 
   const activeIntro = profileData.voiceIntros[introMode];
   const currentCaption = isSpeaking ? activeIntro.sentences[sentenceIndex] : null;
 
-  useEffect(() => {
-    return () => {
-      speakingSessionRef.current += 1;
-      stopSpeaking();
-    };
-  }, []);
-
-  const handleStopIntro = () => {
+  const handleStopIntro = useCallback(() => {
     speakingSessionRef.current += 1;
     stopSpeaking();
     setIsSpeaking(false);
+    setAwaitingGesture(false);
     setSentenceIndex(0);
-  };
+  }, []);
 
-  const playSentenceAt = (idx, modeKey, sessionId) => {
+  const playSentenceAt = useCallback((idx, modeKey, sessionId) => {
     if (speakingSessionRef.current !== sessionId) return;
     const sentences = profileData.voiceIntros[modeKey].sentences;
     if (idx >= sentences.length) {
@@ -56,24 +56,101 @@ export default function Hero({ onOpenAI }) {
     speakText(sentences[idx], {
       rate: 1.02,
       pitch: 1.0,
+      onStart: () => {
+        if (speakingSessionRef.current === sessionId) {
+          setAwaitingGesture(false);
+          setIsSpeaking(true);
+        }
+      },
+      onBlocked: () => {
+        if (speakingSessionRef.current === sessionId) {
+          setIsSpeaking(false);
+          setAwaitingGesture(true);
+        }
+      },
       onEnd: () => {
         if (speakingSessionRef.current === sessionId) {
           playSentenceAt(idx + 1, modeKey, sessionId);
         }
       },
     });
-  };
+  }, []);
 
-  const handleStartIntro = (modeKey = introMode) => {
-    if (isSpeaking && modeKey === introMode) {
-      handleStopIntro();
-      return;
+  const handleStartIntro = useCallback(
+    (modeKey = "quick", forceRestart = true) => {
+      if (!forceRestart && isSpeaking && modeKey === introMode) {
+        handleStopIntro();
+        return;
+      }
+      const newSession = speakingSessionRef.current + 1;
+      speakingSessionRef.current = newSession;
+      setIntroMode(modeKey);
+      setAwaitingGesture(false);
+      setIsSpeaking(true);
+      playSentenceAt(0, modeKey, newSession);
+    },
+    [handleStopIntro, introMode, isSpeaking, playSentenceAt]
+  );
+
+  // Automatically start talking after opening the site
+  useEffect(() => {
+    if (!autoIntroEnabled || hasAutoTriedRef.current) return;
+    hasAutoTriedRef.current = true;
+
+    const startTimer = setTimeout(() => {
+      // Load voices first if browser populates asynchronously
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.getVoices();
+      }
+      handleStartIntro("quick", true);
+    }, 850);
+
+    return () => {
+      clearTimeout(startTimer);
+    };
+  }, [autoIntroEnabled, handleStartIntro]);
+
+  // If browser autoplay blocked initial speech, unlock automatically on first interaction anywhere
+  useEffect(() => {
+    if (!awaitingGesture || !autoIntroEnabled) return;
+
+    const unlockAndSpeak = () => {
+      setAwaitingGesture(false);
+      handleStartIntro("quick", true);
+    };
+
+    window.addEventListener("pointerdown", unlockAndSpeak, { once: true });
+    window.addEventListener("keydown", unlockAndSpeak, { once: true });
+
+    return () => {
+      window.removeEventListener("pointerdown", unlockAndSpeak);
+      window.removeEventListener("keydown", unlockAndSpeak);
+    };
+  }, [awaitingGesture, autoIntroEnabled, handleStartIntro]);
+
+  // Respond to external voice trigger from Gemini Portfolio Agent
+  useEffect(() => {
+    if (voiceRequest?.nonce) {
+      handleStartIntro(voiceRequest.mode || "quick", true);
     }
-    const newSession = speakingSessionRef.current + 1;
-    speakingSessionRef.current = newSession;
-    setIntroMode(modeKey);
-    setIsSpeaking(true);
-    playSentenceAt(0, modeKey, newSession);
+  }, [voiceRequest, handleStartIntro]);
+
+  useEffect(() => {
+    return () => {
+      speakingSessionRef.current += 1;
+      stopSpeaking();
+    };
+  }, []);
+
+  const toggleAutoIntroPref = () => {
+    const next = !autoIntroEnabled;
+    setAutoIntroEnabled(next);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("harsha_auto_intro", String(next));
+    }
+    if (!next) {
+      handleStopIntro();
+    }
   };
 
   return (
@@ -178,7 +255,7 @@ export default function Hero({ onOpenAI }) {
               className="btn btn-ai-trigger"
               onClick={() => onOpenAI?.()}
             >
-              <FiZap /> Ask AI Assistant
+              <FiZap /> Ask Gemini Agent
             </button>
 
             <a className="btn btn-secondary glass-btn" href="#resume">
@@ -255,7 +332,7 @@ export default function Hero({ onOpenAI }) {
                   className={`hero-avatar-img ${isSpeaking ? "img-speaking-pulse" : ""}`}
                 />
 
-                {/* Top Live Voice Indicator when speaking */}
+                {/* Top Live Voice Indicator */}
                 <AnimatePresence>
                   {isSpeaking && (
                     <motion.div
@@ -272,6 +349,22 @@ export default function Hero({ onOpenAI }) {
                       </span>
                       <span>Speaking Intro...</span>
                     </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {/* Autoplay Unlock Banner if Browser Guarded Initial Sound */}
+                <AnimatePresence>
+                  {awaitingGesture && !isSpeaking && (
+                    <motion.button
+                      type="button"
+                      className="avatar-unlock-banner"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 10 }}
+                      onClick={() => handleStartIntro("quick", true)}
+                    >
+                      <FiVolume2 /> Tap anywhere to start Harsha's Voice Self-Intro
+                    </motion.button>
                   )}
                 </AnimatePresence>
 
@@ -307,7 +400,7 @@ export default function Hero({ onOpenAI }) {
                     type="button"
                     className={`voice-mode-pill ${introMode === "quick" ? "active" : ""}`}
                     onClick={() => {
-                      if (isSpeaking) handleStartIntro("quick");
+                      if (isSpeaking) handleStartIntro("quick", true);
                       else setIntroMode("quick");
                     }}
                   >
@@ -317,7 +410,7 @@ export default function Hero({ onOpenAI }) {
                     type="button"
                     className={`voice-mode-pill ${introMode === "technical" ? "active" : ""}`}
                     onClick={() => {
-                      if (isSpeaking) handleStartIntro("technical");
+                      if (isSpeaking) handleStartIntro("technical", true);
                       else setIntroMode("technical");
                     }}
                   >
@@ -329,7 +422,9 @@ export default function Hero({ onOpenAI }) {
                   <button
                     type="button"
                     className={`voice-speak-btn ${isSpeaking ? "stop" : "play"}`}
-                    onClick={() => (isSpeaking ? handleStopIntro() : handleStartIntro(introMode))}
+                    onClick={() =>
+                      isSpeaking ? handleStopIntro() : handleStartIntro(introMode, true)
+                    }
                   >
                     {isSpeaking ? (
                       <>
@@ -346,11 +441,19 @@ export default function Hero({ onOpenAI }) {
                     type="button"
                     className="voice-ask-btn"
                     onClick={() => onOpenAI?.()}
-                    title="Ask Harsha's AI Assistant any question"
+                    title="Ask Harsha's Gemini AI Agent any question"
                   >
                     <FiZap /> Ask Q&A
                   </button>
                 </div>
+
+                <button
+                  type="button"
+                  className="voice-auto-toggle"
+                  onClick={toggleAutoIntroPref}
+                >
+                  Auto-talk on open: <strong>{autoIntroEnabled ? "ON" : "OFF"}</strong>
+                </button>
               </div>
             </div>
           </Tilt>

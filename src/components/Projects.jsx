@@ -1,13 +1,24 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { projectsData } from "../data/projects";
 import { FiExternalLink, FiGithub, FiLayers, FiCode, FiStar } from "react-icons/fi";
 import Tilt from "react-parallax-tilt";
 import ProjectModal from "./ProjectModal";
 
-export default function Projects() {
+export default function Projects({ externalProject, onClearExternalProject }) {
   const [activeCategory, setActiveCategory] = useState("All Projects");
   const [selectedProject, setSelectedProject] = useState(null);
+
+  useEffect(() => {
+    if (externalProject) {
+      setSelectedProject(externalProject);
+    }
+  }, [externalProject]);
+
+  const handleCloseModal = () => {
+    setSelectedProject(null);
+    onClearExternalProject?.();
+  };
 
   const categories = ["All Projects", "Agentic AI", "Full-Stack", "AI/ML & Data"];
 
@@ -149,9 +160,7 @@ export default function Projects() {
       </div>
 
       {/* ARCHITECTURE MODAL POPUP */}
-      {selectedProject && (
-        <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
-      )}
+      {selectedProject && <ProjectModal project={selectedProject} onClose={handleCloseModal} />}
     </section>
   );
 }
