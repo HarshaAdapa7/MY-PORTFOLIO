@@ -1,146 +1,103 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { achievementsData, featuredAchievement } from "../data/achievements";
-import { FiAward, FiExternalLink, FiShield, FiCode, FiUsers, FiTrendingUp, FiCheckCircle } from "react-icons/fi";
+import { hackathonWins, certificationsData } from "../data/achievements";
+import { FiAward, FiShield, FiCode, FiCheckCircle } from "react-icons/fi";
 import Tilt from "react-parallax-tilt";
 
 export default function Achievements() {
-  const [activeCategory, setActiveCategory] = useState("All");
+  const [certFilter, setCertFilter] = useState("All");
 
-  const categories = ["All", "Certifications", "Hackathons", "Coding Contests", "Open Source"];
+  const certTracks = ["All", "Generative AI", "Computer Vision", "Cloud & AI", "Core CS & DSA", "Full-Stack", "Data Analytics"];
 
-  const filteredAchievements = activeCategory === "All"
-    ? achievementsData
-    : achievementsData.filter((item) => item.category === activeCategory);
+  const filteredCerts =
+    certFilter === "All"
+      ? certificationsData
+      : certificationsData.filter((c) => c.track === certFilter);
 
   return (
     <section id="achievements" className="achievements-section">
       <div className="section-header center">
-        <span className="section-subtitle"><FiAward /> Credentials & Recognition</span>
-        <h2 className="section-title">Achievements & Hackathons</h2>
+        <span className="section-subtitle">
+          <FiAward /> Recognition & Credentials
+        </span>
+        <h2 className="section-title">Hackathon Wins, DSA & Certifications</h2>
         <p className="section-description">
-          Verified industry credentials from Google Cloud, Microsoft Azure, and NPTEL, alongside 
-          hackathon finalist recognition and algorithmic problem-solving milestones.
+          4× Hackathon and Coding Competition Winner, 550+ algorithmic problems solved, and 9 industry-recognized certifications.
         </p>
       </div>
 
-      {/* FEATURED ACHIEVEMENT SPOTLIGHT CARD */}
-      <motion.div
-        className="featured-achievement-wrapper"
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5 }}
-      >
-        <Tilt
-          tiltMaxAngleX={4}
-          tiltMaxAngleY={4}
-          glareEnable={true}
-          glareMaxOpacity={0.08}
-          glareColor="#a855f7"
-          scale={1.01}
-        >
-          <div className="glass-card featured-achievement-card">
-            <div className="featured-ach-header">
-              <div className="featured-badge-pill">
-                <span>{featuredAchievement.badge}</span>
-              </div>
-              <span className="featured-ach-date">{featuredAchievement.date}</span>
-            </div>
-
-            <div className="featured-ach-body">
-              <div className="featured-ach-main">
-                <h3>{featuredAchievement.title}</h3>
-                <h4 className="featured-ach-org">{featuredAchievement.organization}</h4>
-                <p className="featured-ach-desc">{featuredAchievement.description}</p>
-
-                <div className="featured-ach-meta-grid">
-                  <div className="meta-box">
-                    <span className="meta-lbl"><FiCode /> Project:</span>
-                    <span className="meta-val">{featuredAchievement.project}</span>
-                  </div>
-                  <div className="meta-box">
-                    <span className="meta-lbl"><FiUsers /> Role:</span>
-                    <span className="meta-val">{featuredAchievement.team}</span>
-                  </div>
-                  <div className="meta-box full-width">
-                    <span className="meta-lbl"><FiTrendingUp /> Impact:</span>
-                    <span className="meta-val">{featuredAchievement.impact}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="featured-ach-tags">
-                {featuredAchievement.tags.map((tag, idx) => (
-                  <span className="tag" key={idx}>{tag}</span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </Tilt>
-      </motion.div>
-
-      {/* FILTER TABS */}
-      <div className="achievements-tabs">
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            className={`ach-tab-btn ${activeCategory === cat ? "active" : ""}`}
-            onClick={() => setActiveCategory(cat)}
-          >
-            {cat}
-          </button>
-        ))}
-      </div>
-
-      {/* GRID */}
-      <div className="achievements-grid">
-        {filteredAchievements.map((item, idx) => (
+      {/* HACKATHONS & CODING ACHIEVEMENTS GRID */}
+      <div className="wins-bento-grid">
+        {hackathonWins.map((win, idx) => (
           <motion.div
-            key={item.id || idx}
-            initial={{ opacity: 0, y: 25 }}
+            key={win.id}
+            initial={{ opacity: 0, y: 22 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.4, delay: idx * 0.06 }}
           >
             <Tilt
-              tiltMaxAngleX={6}
-              tiltMaxAngleY={6}
+              tiltMaxAngleX={5}
+              tiltMaxAngleY={5}
               glareEnable={true}
-              glareMaxOpacity={0.08}
-              glareColor="#a855f7"
+              glareMaxOpacity={0.07}
+              glareColor="#a78bfa"
               scale={1.01}
             >
-              <div className="glass-card achievement-card">
-                <div className="ach-card-top">
-                  <div className="ach-icon-circle">
-                    <FiAward className="ach-icon" />
-                  </div>
-                  <span className="ach-badge">{item.badge}</span>
+              <div className={`glass-card win-card ${idx < 2 ? "featured-win" : ""}`}>
+                <div className="win-card-top">
+                  <span className="win-highlight-badge">
+                    {idx === 4 ? <FiCode /> : <FiAward />} {win.highlight}
+                  </span>
+                  <span className="win-date">{win.date}</span>
                 </div>
-
-                <h3>{item.title}</h3>
-                <h4 className="ach-org">{item.organization} • <span className="ach-date">{item.date}</span></h4>
-                <p>{item.description}</p>
-
-                <div className="ach-card-footer">
-                  {item.certificateUrl && item.certificateUrl !== "#" ? (
-                    <a
-                      href={item.certificateUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-cert-link"
-                    >
-                      <FiExternalLink /> Verify Link
-                    </a>
-                  ) : (
-                    <span className="verified-pill"><FiShield /> Verified Record</span>
-                  )}
-                </div>
+                <h3>{win.title}</h3>
+                <div className="win-organizer">{win.organizer}</div>
+                <p>{win.description}</p>
               </div>
             </Tilt>
           </motion.div>
         ))}
+      </div>
+
+      {/* CERTIFICATIONS SECTION */}
+      <div className="certifications-block" id="certifications">
+        <div className="cert-header-bar">
+          <h3>
+            <FiShield className="cert-head-icon" /> Verified Certifications ({certificationsData.length})
+          </h3>
+          <div className="cert-filter-pills">
+            {certTracks.map((track) => (
+              <button
+                key={track}
+                className={`cert-pill-btn ${certFilter === track ? "active" : ""}`}
+                onClick={() => setCertFilter(track)}
+              >
+                {track}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="certifications-grid">
+          {filteredCerts.map((cert, idx) => (
+            <motion.div
+              key={cert.id}
+              className="glass-card cert-mini-card"
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.3, delay: idx * 0.04 }}
+            >
+              <div className="cert-mini-top">
+                <span className="cert-track-tag">{cert.track}</span>
+                <FiCheckCircle className="cert-verified-icon" />
+              </div>
+              <h4>{cert.title}</h4>
+              <span className="cert-issuer">{cert.issuer}</span>
+            </motion.div>
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -1,11 +1,21 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { FiMail, FiPhone, FiMapPin, FiSend, FiGithub, FiLinkedin, FiMessageSquare, FiFileText, FiCheckCircle } from "react-icons/fi";
+import {
+  FiMail,
+  FiPhone,
+  FiMapPin,
+  FiSend,
+  FiGithub,
+  FiLinkedin,
+  FiMessageSquare,
+  FiFileText,
+  FiCheckCircle,
+} from "react-icons/fi";
+import { profileData } from "../data/profile";
 
 export default function Contact() {
   const [formData, setFormData] = useState({ name: "", email: "", subject: "", message: "" });
   const [status, setStatus] = useState({ type: "", message: "" });
-  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -13,75 +23,90 @@ export default function Contact() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setSubmitting(true);
+    const subject = encodeURIComponent(formData.subject || "Portfolio Inquiry");
+    const body = encodeURIComponent(
+      `Hi Harsha,\n\nName: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`
+    );
 
-    // Simulate submission state or connect to Web3Forms/Formspree
-    setTimeout(() => {
-      setStatus({
-        type: "success",
-        message: "Thank you! Your message has been sent successfully. I will get back to you shortly."
-      });
-      setFormData({ name: "", email: "", subject: "", message: "" });
-      setSubmitting(false);
+    window.location.href = `mailto:${profileData.email}?subject=${subject}&body=${body}`;
 
-      setTimeout(() => setStatus({ type: "", message: "" }), 5000);
-    }, 1000);
+    setStatus({
+      type: "success",
+      message: "Email client opened with your message! You can also reach out directly via WhatsApp or LinkedIn.",
+    });
+    setFormData({ name: "", email: "", subject: "", message: "" });
+    setTimeout(() => setStatus({ type: "", message: "" }), 6000);
   };
 
   return (
     <section id="contact" className="contact-section">
       <div className="section-header center">
-        <span className="section-subtitle"><FiMail /> Open For Opportunities</span>
+        <span className="section-subtitle">
+          <FiMail /> Open For Roles & Collaborations
+        </span>
         <h2 className="section-title">Get In Touch</h2>
         <p className="section-description">
-          Whether you are looking for an AI/LLM Engineer Intern, full-stack collaborator, 
-          or want to discuss project ideas, my inbox is always open.
+          Looking for an AI Engineer, Software Developer Intern, or collaborator on Agentic AI and scalable backend systems? Let's connect.
         </p>
       </div>
 
       <div className="contact-grid">
-        {/* LEFT COLUMN: CONTACT CARDS & QUICK LINKS */}
+        {/* LEFT COLUMN */}
         <motion.div
           className="contact-info-column"
-          initial={{ opacity: 0, x: -40 }}
+          initial={{ opacity: 0, x: -30 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.55 }}
         >
           <div className="glass-card contact-info-card">
             <h3>Direct Contact Details</h3>
-            
+
             <div className="contact-detail-item">
-              <div className="detail-icon"><FiMail /></div>
+              <div className="detail-icon">
+                <FiMail />
+              </div>
               <div className="detail-text">
                 <span className="detail-label">Email Address</span>
-                <a href="mailto:harshaadapa23@gmail.com" className="detail-val">harshaadapa23@gmail.com</a>
+                <a href={`mailto:${profileData.email}`} className="detail-val">
+                  {profileData.email}
+                </a>
               </div>
             </div>
 
             <div className="contact-detail-item">
-              <div className="detail-icon"><FiPhone /></div>
+              <div className="detail-icon">
+                <FiPhone />
+              </div>
               <div className="detail-text">
                 <span className="detail-label">Phone & WhatsApp</span>
-                <a href="https://wa.me/919515445632" target="_blank" rel="noopener noreferrer" className="detail-val">+91 9515445632</a>
+                <a
+                  href={`https://wa.me/${profileData.whatsapp}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="detail-val"
+                >
+                  {profileData.phone}
+                </a>
               </div>
             </div>
 
             <div className="contact-detail-item">
-              <div className="detail-icon"><FiMapPin /></div>
+              <div className="detail-icon">
+                <FiMapPin />
+              </div>
               <div className="detail-text">
                 <span className="detail-label">Location</span>
-                <span className="detail-val">Visakhapatnam, Andhra Pradesh, India</span>
+                <span className="detail-val">{profileData.location}</span>
               </div>
             </div>
           </div>
 
-          {/* SOCIAL & QUICK ACTION LINKS */}
           <div className="glass-card contact-social-card">
             <h3>Connect Across Platforms</h3>
             <div className="social-links-grid">
               <a
-                href="https://www.linkedin.com/in/harsha-adapa-822b88359"
+                href={profileData.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-card-btn linkedin"
@@ -90,7 +115,7 @@ export default function Contact() {
               </a>
 
               <a
-                href="https://github.com/HarshaAdapa7"
+                href={profileData.github}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-card-btn github"
@@ -99,7 +124,7 @@ export default function Contact() {
               </a>
 
               <a
-                href="https://wa.me/919515445632"
+                href={`https://wa.me/${profileData.whatsapp}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-card-btn whatsapp"
@@ -107,27 +132,24 @@ export default function Contact() {
                 <FiMessageSquare /> <span>WhatsApp Chat</span>
               </a>
 
-              <a
-                href="#resume"
-                className="social-card-btn resume"
-              >
-                <FiFileText /> <span>Resume PDF</span>
+              <a href="#resume" className="social-card-btn resume">
+                <FiFileText /> <span>ATS Resume</span>
               </a>
             </div>
           </div>
         </motion.div>
 
-        {/* RIGHT COLUMN: CONTACT FORM */}
+        {/* RIGHT COLUMN: FORM */}
         <motion.div
           className="contact-form-column"
-          initial={{ opacity: 0, x: 40 }}
+          initial={{ opacity: 0, x: 30 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.55 }}
         >
           <div className="glass-card contact-form-card">
             <h3>Send Me a Message</h3>
-            <p className="form-intro">Fill out the form below and I will respond within 24 hours.</p>
+            <p className="form-intro">Compose an inquiry and launch directly into your mail client.</p>
 
             <form onSubmit={handleSubmit} className="custom-contact-form">
               <div className="form-row-2">
@@ -137,7 +159,7 @@ export default function Contact() {
                     id="name"
                     type="text"
                     name="name"
-                    placeholder="e.g. Alex Rivera"
+                    placeholder="e.g. Priya Sharma"
                     value={formData.name}
                     onChange={handleChange}
                     required
@@ -151,7 +173,7 @@ export default function Contact() {
                     id="email"
                     type="email"
                     name="email"
-                    placeholder="e.g. alex@company.com"
+                    placeholder="e.g. priya@company.com"
                     value={formData.email}
                     onChange={handleChange}
                     required
@@ -166,7 +188,7 @@ export default function Contact() {
                   id="subject"
                   type="text"
                   name="subject"
-                  placeholder="e.g. AI Engineering Internship Opportunity"
+                  placeholder="e.g. AI Engineer / Software Developer Opportunity"
                   value={formData.subject}
                   onChange={handleChange}
                   required
@@ -180,7 +202,7 @@ export default function Contact() {
                   id="message"
                   name="message"
                   rows="5"
-                  placeholder="Write your message or inquiry here..."
+                  placeholder="Write your message or project inquiry here..."
                   value={formData.message}
                   onChange={handleChange}
                   required
@@ -188,18 +210,8 @@ export default function Contact() {
                 ></textarea>
               </div>
 
-              <button
-                type="submit"
-                className="btn btn-primary glow-btn submit-btn"
-                disabled={submitting}
-              >
-                {submitting ? (
-                  <span>Sending Message...</span>
-                ) : (
-                  <>
-                    <FiSend /> Send Message
-                  </>
-                )}
+              <button type="submit" className="btn btn-primary glow-btn submit-btn">
+                <FiSend /> Send Message
               </button>
 
               {status.message && (

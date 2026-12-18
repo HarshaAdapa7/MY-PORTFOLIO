@@ -1,34 +1,30 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { projectsData } from "../data/projects";
-import { FiExternalLink, FiGithub, FiLayers, FiCode, FiStar, FiCheckCircle } from "react-icons/fi";
+import { FiExternalLink, FiGithub, FiLayers, FiCode, FiStar } from "react-icons/fi";
 import Tilt from "react-parallax-tilt";
 import ProjectModal from "./ProjectModal";
 
 export default function Projects() {
-  const [activeCategory, setActiveCategory] = useState("Featured AI Projects");
+  const [activeCategory, setActiveCategory] = useState("All Projects");
   const [selectedProject, setSelectedProject] = useState(null);
 
-  const categories = [
-    "Featured AI Projects",
-    "Machine Learning Projects",
-    "Full-Stack Projects",
-    "Currently Building",
-    "All Projects"
-  ];
+  const categories = ["All Projects", "Agentic AI", "Full-Stack", "AI/ML & Data"];
 
-  const filteredProjects = activeCategory === "All Projects"
-    ? projectsData
-    : projectsData.filter((p) => p.category === activeCategory);
+  const filteredProjects =
+    activeCategory === "All Projects"
+      ? projectsData
+      : projectsData.filter((p) => p.category === activeCategory);
 
   return (
     <section id="projects" className="projects-section">
       <div className="section-header center">
-        <span className="section-subtitle"><FiCode /> Engineering Portfolio</span>
-        <h2 className="section-title">AI & Software Projects</h2>
+        <span className="section-subtitle">
+          <FiCode /> Engineering Showcase
+        </span>
+        <h2 className="section-title">Featured Projects & Architectures</h2>
         <p className="section-description">
-          Real-world machine learning pipelines, computer vision systems, healthcare assistants, 
-          and production full-stack platforms with verifiable architecture and measurable results.
+          Multi-agent AI environments, retail intelligence orchestration, full-stack academic operations, and applied ML systems.
         </p>
       </div>
 
@@ -50,17 +46,17 @@ export default function Projects() {
         {filteredProjects.map((project, idx) => (
           <motion.div
             key={project.id || idx}
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 26 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.45, delay: idx * 0.07 }}
+            transition={{ duration: 0.4, delay: idx * 0.05 }}
           >
             <Tilt
-              tiltMaxAngleX={6}
-              tiltMaxAngleY={6}
+              tiltMaxAngleX={5}
+              tiltMaxAngleY={5}
               glareEnable={true}
-              glareMaxOpacity={0.08}
-              glareColor="#22d3ee"
+              glareMaxOpacity={0.07}
+              glareColor="#38bdf8"
               scale={1.01}
             >
               <div className={`glass-card project-card ${project.flagship ? "flagship-card" : ""}`}>
@@ -68,10 +64,14 @@ export default function Projects() {
                 <div className="project-thumbnail-wrapper">
                   <img src={project.thumbnail} alt={project.title} className="project-img" />
                   <div className="project-badges-overlay">
-                    {project.flagship && (
-                      <span className="flagship-badge"><FiStar /> Flagship Project</span>
+                    {project.flagship ? (
+                      <span className="flagship-badge">
+                        <FiStar /> Flagship
+                      </span>
+                    ) : (
+                      <span />
                     )}
-                    <span className="project-status-badge">{project.status}</span>
+                    <span className="project-status-badge">{project.badge || project.status}</span>
                   </div>
                 </div>
 
@@ -103,7 +103,9 @@ export default function Projects() {
                   {/* TECH TAGS */}
                   <div className="project-tech-tags">
                     {project.tags.map((tag, i) => (
-                      <span className="tech-pill" key={i}>{tag}</span>
+                      <span className="tech-pill" key={i}>
+                        {tag}
+                      </span>
                     ))}
                   </div>
 
@@ -148,10 +150,7 @@ export default function Projects() {
 
       {/* ARCHITECTURE MODAL POPUP */}
       {selectedProject && (
-        <ProjectModal
-          project={selectedProject}
-          onClose={() => setSelectedProject(null)}
-        />
+        <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
       )}
     </section>
   );

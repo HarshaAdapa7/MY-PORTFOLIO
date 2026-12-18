@@ -1,13 +1,14 @@
+import { useState } from "react";
 import CanvasBackground3D from "./components/CanvasBackground3D";
 import ScrollProgress from "./components/ScrollProgress";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import About from "./components/About";
 import Skills from "./components/Skills";
-import Projects from "./components/Projects";
-import GithubRepos from "./components/GithubRepos";
-import Achievements from "./components/Achievements";
 import Experience from "./components/Experience";
+import Projects from "./components/Projects";
+import Achievements from "./components/Achievements";
+import GithubRepos from "./components/GithubRepos";
 import Education from "./components/Education";
 import Roadmap from "./components/Roadmap";
 import ResumeSection from "./components/ResumeSection";
@@ -15,8 +16,11 @@ import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 import ScrollToTop from "./components/ScrollToTop";
 import CustomCursor from "./components/CustomCursor";
+import AIAssistant from "./components/AIAssistant";
 
 export default function App() {
+  const [aiOpen, setAiOpen] = useState(false);
+
   return (
     <div className="app-container">
       {/* 3D AI Neural Background Canvas */}
@@ -29,17 +33,17 @@ export default function App() {
       <CustomCursor />
 
       {/* Header & Navigation */}
-      <Navbar />
+      <Navbar onOpenAI={() => setAiOpen(true)} />
 
-      {/* Main Content Sections in Recruiter-First Order */}
+      {/* Modernized Recruiter & Client Structure */}
       <main>
-        <Hero />
+        <Hero onOpenAI={() => setAiOpen(true)} />
         <About />
         <Skills />
-        <Projects />
-        <GithubRepos />
-        <Achievements />
         <Experience />
+        <Projects />
+        <Achievements />
+        <GithubRepos />
         <Education />
         <Roadmap />
         <ResumeSection />
@@ -48,6 +52,9 @@ export default function App() {
 
       {/* Footer */}
       <Footer />
+
+      {/* Interactive AI Copilot for Clients & Reviewers */}
+      <AIAssistant isOpen={aiOpen} setIsOpen={setAiOpen} />
 
       {/* Floating Scroll To Top Action */}
       <ScrollToTop />

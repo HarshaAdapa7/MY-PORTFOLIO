@@ -1,56 +1,48 @@
 export const roadmapData = [
   {
-    stage: "Completed",
-    title: "Core Foundations & Full-Stack Baseline",
-    badge: "Mastered Foundation",
-    color: "#22c55e",
+    stage: "Foundation",
+    title: "CS Fundamentals, DSA & Core Engineering",
+    badge: "Established",
+    color: "#34d399",
     skills: [
-      { name: "Python", desc: "Object-oriented architecture, data structures, scripting, algorithm design" },
-      { name: "SQL", desc: "Relational queries, complex joins, indexing, database modeling" },
-      { name: "HTML5 & CSS3", desc: "Semantic markup, modern layout models, responsive typography" },
-      { name: "JavaScript (ES6+)", desc: "Asynchronous programming, closures, event loop, modern patterns" },
-      { name: "React", desc: "Component architecture, hooks, state management, UI performance" },
-      { name: "Node.js & Express.js", desc: "REST APIs, middleware pipelines, JWT auth, server routing" },
-      { name: "ML Fundamentals", desc: "Supervised & unsupervised learning, classification, regression, metrics" }
-    ]
+      { name: "Programming Polyglot", desc: "Python, Java, C, C++, JavaScript, TypeScript, SQL" },
+      { name: "550+ DSA Problems", desc: "450+ LeetCode & 100+ HackerRank across Graphs, DP, Trees" },
+      { name: "Full-Stack & Databases", desc: "React.js, FastAPI, Django, Flask, Node.js, PostgreSQL, MySQL, MongoDB" },
+      { name: "Data Science & Analytics", desc: "Pandas, NumPy, Scikit-learn, Power BI, EDA, Feature Engineering" },
+    ],
   },
   {
-    stage: "Current",
-    title: "Applied Machine Learning & Scalable Backend",
-    badge: "Active Pursuit",
-    color: "#06b6d4",
+    stage: "Systems & Scale",
+    title: "System Design, Distributed Architecture & Cloud",
+    badge: "Active Engineering",
+    color: "#38bdf8",
     skills: [
-      { name: "scikit-learn", desc: "Pipeline design, feature transformers, hyperparameter tuning, model evaluation" },
-      { name: "PyTorch", desc: "Tensors, deep neural networks, autograd, forward/backward passes" },
-      { name: "FastAPI", desc: "High-performance asynchronous Python REST APIs, Pydantic data validation" },
-      { name: "PostgreSQL", desc: "Production database schema design, transactions, SQLAlchemy ORM" },
-      { name: "Docker & Compose", desc: "Containerized application environments, multi-stage builds, microservices" },
-      { name: "AWS (EC2, S3, IAM)", desc: "Cloud computing deployments, scalable storage buckets, access security" }
-    ]
+      { name: "System Design (HLD & LLD)", desc: "Object-Oriented Design, Design Patterns, Microservices, Scalability" },
+      { name: "Distributed & Event-Driven", desc: "Redis caching, Apache Kafka event streams, database modeling" },
+      { name: "Cloud & Containers", desc: "Docker, AWS Academy ML Graduate, Git, GitHub, Vercel, Render" },
+      { name: "Startup Internship Delivery", desc: "Shipping real-world software at Gnan Tech Hub (On-site Startup)" },
+    ],
   },
   {
-    stage: "Advanced AI Track",
-    title: "Generative AI, Agentic Workflows & Production AI Systems",
-    badge: "Target Horizon (Learning)",
-    color: "#a855f7",
+    stage: "Agentic AI Frontier",
+    title: "LLMs, RAG & Multi-Agent Orchestration",
+    badge: "Flagship Focus",
+    color: "#a78bfa",
     progression: [
       "LLMs",
       "Prompt Engineering",
-      "Embeddings",
-      "Vector Databases",
+      "Tool Calling",
+      "Embeddings & Vector DBs",
       "RAG",
       "LangChain",
       "LangGraph",
-      "AI Agents",
-      "Production AI Systems"
+      "Multi-Agent Orchestration",
+      "Production Agentic Systems",
     ],
     skills: [
-      { name: "LLMs & Prompt Engineering", desc: "Transformer architectures, tokenization, Few-shot & ReAct reasoning prompting" },
-      { name: "Embeddings & Vector Databases", desc: "ChromaDB, Pinecone, FAISS indexing, dense vector similarity search" },
-      { name: "RAG Systems", desc: "Retrieval-Augmented Generation with semantic chunking, re-ranking, and citation streams" },
-      { name: "LangChain & LangGraph", desc: "Stateful agent graphs, cyclical execution loops, human-in-the-loop workflows" },
-      { name: "Autonomous AI Agents", desc: "Tool use execution, long-term memory persistence, multi-agent coordination" },
-      { name: "Production AI Systems", desc: "Model evaluation pipelines, latency optimization, caching, secure deployment" }
-    ]
-  }
+      { name: "Room of Non-Living Things", desc: "Autonomous multi-agent environment with shared state & inter-agent communication" },
+      { name: "Voice-of-Store Engine", desc: "Agentic retail intelligence converting multilingual feedback into operational escalations" },
+      { name: "Deep Learning & Vision", desc: "PyTorch, TensorFlow, NLP, Generative AI for Computer Vision" },
+    ],
+  },
 ];

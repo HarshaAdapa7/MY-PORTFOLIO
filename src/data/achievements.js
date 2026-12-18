@@ -1,115 +1,109 @@
-export const featuredAchievement = {
-  id: "anits-hackathon-finalist",
-  badge: "🏆 Featured Achievement",
-  title: "AI & Smart Automation Hackathon Finalist",
-  organization: "ANITS Innovation Cell",
-  date: "2024",
-  project: "AI-Powered Traffic Management System",
-  team: "Lead Developer & System Architect",
-  impact: "Engineered a working 4-way intersection computer vision simulation prototype within a 24-hour hackathon, receiving finalist distinction for real-world urban utility.",
-  description: "Designed a real-time computer vision queue density evaluator using OpenCV that dynamically calculates lane congestion and recalculates green-light signal timings to optimize traffic flow.",
-  certificateUrl: "#",
-  tags: ["Computer Vision", "OpenCV", "AI Simulation", "Hackathon Finalist"]
-};
+export const hackathonWins = [
+  {
+    id: "talentap-2026",
+    title: "Winner – TalentAP Mega Hackathon 2026",
+    category: "Hackathon Winner",
+    organizer: "TalentAP",
+    date: "2026",
+    highlight: "1st Place Winner",
+    description:
+      "Won the TalentAP Mega Hackathon 2026 by designing and pitching a practical, high-impact AI & software solution under competitive evaluation.",
+  },
+  {
+    id: "hack-arena-2026",
+    title: "Winner – Hack Arena 2026 (6-Hour Hackathon)",
+    category: "Hackathon Winner",
+    organizer: "Hack Arena",
+    date: "2026",
+    highlight: "6-Hour Sprint Winner",
+    description:
+      "Built and demonstrated a functional prototype from zero to working demo within an intense 6-hour sprint, winning top honors.",
+  },
+  {
+    id: "excelerate-unstop",
+    title: "Winner – Excelerate Workshop Project Category",
+    category: "Project Competition",
+    organizer: "ANITS & Unstop",
+    date: "2026",
+    highlight: "Category Winner",
+    description:
+      "Secured first place in the Excelerate Workshop Project Category organized jointly by ANITS and Unstop.",
+  },
+  {
+    id: "sync-trace",
+    title: "Winner – Sync and Trace Coding Competition",
+    category: "Coding Contest",
+    organizer: "ANITS",
+    date: "2025",
+    highlight: "Coding Winner",
+    description:
+      "Won the Sync and Trace competitive programming and debugging contest at ANITS.",
+  },
+  {
+    id: "dsa-milestone",
+    title: "450+ LeetCode & 100+ HackerRank Problems Solved",
+    category: "Algorithmic DSA",
+    organizer: "LeetCode • HackerRank",
+    date: "Ongoing",
+    highlight: "550+ Problems",
+    description:
+      "Consistent algorithmic problem solving across Dynamic Programming, Graphs, Trees, Sliding Window, and System Data Structures.",
+  },
+];
 
-export const achievementsData = [
+export const certificationsData = [
   {
-    id: "gcp-genai",
-    category: "Certifications",
-    title: "Generative AI & Cloud Computing Foundations",
-    organization: "Google Cloud",
-    date: "2024",
-    description: "Completed curriculum covering Generative AI foundations, Large Language Model architectures, cloud computing infrastructure, and responsible AI deployment principles.",
-    certificateUrl: "#",
-    badge: "Google Cloud Certified",
-    icon: "SiGooglecloud"
+    id: "aws-academy-aiml",
+    title: "AWS Academy Graduate – Artificial Intelligence and Machine Learning",
+    issuer: "AWS Academy",
+    track: "Cloud & AI",
   },
   {
-    id: "msft-azure-ai",
-    category: "Certifications",
-    title: "Microsoft Azure AI Fundamentals",
-    organization: "Microsoft",
-    date: "2024",
-    description: "Mastered core AI workloads, Azure Machine Learning Studio, Speech & Vision Cognitive Services, Bot Framework, and ethical AI deployment frameworks.",
-    certificateUrl: "#",
-    badge: "Microsoft Certified",
-    icon: "SiMicrosoftazure"
+    id: "ms-genai",
+    title: "Microsoft – Generative AI",
+    issuer: "Microsoft",
+    track: "Generative AI",
   },
   {
-    id: "istdio-data-science",
-    category: "Certifications",
-    title: "Python for Data Science & Analytics",
-    organization: "ISTDIO",
-    date: "2024",
-    description: "Hands-on data analysis with Python (NumPy, Pandas), exploratory data analysis (EDA), statistical preprocessing, and data visualization best practices.",
-    certificateUrl: "#",
-    badge: "Data Science Specialization",
-    icon: "SiPython"
+    id: "ms-prompt",
+    title: "Microsoft – Prompt Engineering",
+    issuer: "Microsoft",
+    track: "Generative AI",
   },
   {
-    id: "nptel-java-dsa",
-    category: "Certifications",
-    title: "Programming in Java & Data Structures",
-    organization: "NPTEL / IIT",
-    date: "2024",
-    description: "Comprehensive coursework in object-oriented programming, data structures (Trees, Graphs, Hash Maps), algorithm design, and memory optimization in Java.",
-    certificateUrl: "#",
-    badge: "Elite Certification",
-    icon: "FaJava"
+    id: "ms-cv-genai",
+    title: "Microsoft – Generative AI for Computer Vision",
+    issuer: "Microsoft",
+    track: "Computer Vision",
+  },
+  {
+    id: "nptel-iitm-java",
+    title: "NPTEL, IIT Madras – Java Programming and Data Structures",
+    issuer: "IIT Madras (NPTEL)",
+    track: "Core CS & DSA",
+  },
+  {
+    id: "datacamp-python",
+    title: "DataCamp – Python Programming and Data Structures",
+    issuer: "DataCamp",
+    track: "Core CS & DSA",
+  },
+  {
+    id: "nptel-iitg-cv",
+    title: "NPTEL, IIT Guwahati – Generative AI for Computer Vision",
+    issuer: "IIT Guwahati (NPTEL)",
+    track: "Computer Vision",
   },
   {
     id: "genz-fullstack",
-    category: "Certifications",
-    title: "Full Stack Web Development",
-    organization: "GenZ Tech Academy",
-    date: "2024",
-    description: "Built full-stack web applications using modern JavaScript, React, Node.js, RESTful API design, database modeling, and deployment strategies.",
-    certificateUrl: "#",
-    badge: "Full Stack Certified",
-    icon: "SiReact"
+    title: "GenZ EducateWing – Full Stack Development",
+    issuer: "GenZ EducateWing",
+    track: "Full-Stack",
   },
   {
-    id: "istdio-data-viz",
-    category: "Certifications",
-    title: "Data Analysis & Business Intelligence",
-    organization: "ISTDIO",
-    date: "2023",
-    description: "Structured data ETL pipelines, complex DAX formulas, interactive dashboard design in Power BI, and executive data presentation.",
-    certificateUrl: "#",
-    badge: "BI Analyst",
-    icon: "SiPowerbi"
+    id: "istudio-analytics",
+    title: "iStudio – Data Analytics",
+    issuer: "iStudio",
+    track: "Data Analytics",
   },
-  {
-    id: "hackathon-ai",
-    category: "Hackathons",
-    title: "AI & Smart Automation Hackathon Finalist",
-    organization: "ANITS Innovation Cell",
-    date: "2024",
-    description: "Prototyped a real-time computer vision queue density evaluator for urban intersections during a 24-hour hackathon, winning finalist honors.",
-    certificateUrl: "#",
-    badge: "Hackathon Finalist",
-    icon: "FiAward"
-  },
-  {
-    id: "coding-contest",
-    category: "Coding Contests",
-    title: "Competitive Algorithm Solver (300+ Problems)",
-    organization: "LeetCode / HackerRank / Campus Contests",
-    date: "Ongoing",
-    description: "Solved 300+ algorithmic challenges focusing on Dynamic Programming, Graph algorithms, Trees, Arrays, and String manipulation with optimal time/space complexity.",
-    certificateUrl: "#",
-    badge: "300+ Solved",
-    icon: "FiCode"
-  },
-  {
-    id: "open-source",
-    category: "Open Source",
-    title: "Open Source Contributor & Maintainer",
-    organization: "GitHub Community",
-    date: "2024 - Present",
-    description: "Active contributor and maintainer of open source developer tools, machine learning demos, and web utility repositories.",
-    certificateUrl: "https://github.com/HarshaAdapa7",
-    badge: "Open Source",
-    icon: "SiGithub"
-  }
 ];

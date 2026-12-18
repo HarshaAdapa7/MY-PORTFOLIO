@@ -1,140 +1,111 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
-import { skillsData } from "../data/skills";
-import { FiCode, FiCpu, FiServer, FiLayout, FiCloud, FiActivity, FiCompass, FiZap } from "react-icons/fi";
-import Tilt from "react-parallax-tilt";
+import { skillsCategories } from "../data/skills";
+import { FiZap, FiSearch, FiLayers } from "react-icons/fi";
 
-const categoryMeta = [
-  { id: "programming", title: "Programming", icon: FiCode, color: "#38bdf8" },
-  { id: "machineLearning", title: "Machine Learning", icon: FiActivity, color: "#f59e0b" },
-  { id: "deepLearning", title: "Deep Learning", icon: FiCpu, color: "#f43f5e" },
-  { id: "backend", title: "Backend Engineering", icon: FiServer, color: "#10b981" },
-  { id: "frontend", title: "Frontend Web Stack", icon: FiLayout, color: "#06b6d4" },
-  { id: "devOpsCloud", title: "DevOps & Cloud", icon: FiCloud, color: "#a855f7" },
-];
+const GROUPS = ["All", "AI & Agents", "Full-Stack & Systems", "Core CS", "Cloud & Data"];
 
 export default function Skills() {
-  const [activeTab, setActiveTab] = useState("all");
+  const [activeGroup, setActiveGroup] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filteredCategories = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    return skillsCategories
+      .filter((cat) => activeGroup === "All" || cat.group === activeGroup)
+      .map((cat) => {
+        if (!q) return cat;
+        const catMatches = cat.title.toLowerCase().includes(q) || cat.description.toLowerCase().includes(q);
+        const matchedSkills = cat.skills.filter((s) => s.toLowerCase().includes(q));
+        if (catMatches) return cat;
+        if (matchedSkills.length > 0) return { ...cat, skills: matchedSkills };
+        return null;
+      })
+      .filter(Boolean);
+  }, [activeGroup, searchQuery]);
 
   return (
     <section id="skills" className="skills-section">
       <div className="section-header center">
-        <span className="section-subtitle"><FiZap /> Technical Competencies</span>
-        <h2 className="section-title">Skills & Capabilities</h2>
+        <span className="section-subtitle">
+          <FiZap /> Technical Stack
+        </span>
+        <h2 className="section-title">Skills & Architecture Matrix</h2>
         <p className="section-description">
-          A structured engineering foundation spanning Core Algorithms, Machine Learning Frameworks, 
-          Scalable Backend Systems, and Modern Frontend Architecture.
+          Comprehensive technical capabilities across AI Engineering, Multi-Agent Systems, Full-Stack APIs, Distributed Infrastructure, and System Design.
         </p>
       </div>
 
-      {/* FILTER TABS */}
-      <div className="skills-filter-tabs">
-        <button
-          className={`filter-tab-btn ${activeTab === "all" ? "active" : ""}`}
-          onClick={() => setActiveTab("all")}
-        >
-          All Categories
-        </button>
-        {categoryMeta.map((cat) => (
-          <button
-            key={cat.id}
-            className={`filter-tab-btn ${activeTab === cat.id ? "active" : ""}`}
-            onClick={() => setActiveTab(cat.id)}
-          >
-            {cat.title}
-          </button>
-        ))}
-      </div>
-
-      {/* SKILL CATEGORY CARDS GRID */}
-      <div className="skills-grid">
-        {categoryMeta
-          .filter((cat) => activeTab === "all" || activeTab === cat.id)
-          .map((cat) => {
-            const Icon = cat.icon;
-            const skillsList = skillsData[cat.id] || [];
-
-            return (
-              <motion.div
-                key={cat.id}
-                initial={{ opacity: 0, y: 25 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4 }}
-              >
-                <Tilt
-                  tiltMaxAngleX={6}
-                  tiltMaxAngleY={6}
-                  glareEnable={true}
-                  glareMaxOpacity={0.06}
-                  glareColor="#38bdf8"
-                  scale={1.01}
-                >
-                  <div className="glass-card skill-category-card">
-                    <div className="skill-card-header">
-                      <div className="skill-icon-badge" style={{ background: `${cat.color}18`, color: cat.color }}>
-                        <Icon />
-                      </div>
-                      <h3>{cat.title}</h3>
-                    </div>
-
-                    <div className="skills-pill-list">
-                      {skillsList.map((skill, idx) => (
-                        <div className="skill-pill-item" key={idx}>
-                          <div className="skill-item-header">
-                            <span className="skill-name">{skill.name}</span>
-                            <span className="skill-level-text">{skill.level}%</span>
-                          </div>
-                          <div className="skill-progress-bg">
-                            <div
-                              className="skill-progress-fill"
-                              style={{ width: `${skill.level}%`, background: cat.color }}
-                            ></div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </Tilt>
-              </motion.div>
-            );
-          })}
-      </div>
-
-      {/* CURRENTLY LEARNING SECTION */}
-      <div className="currently-learning-container">
-        <div className="currently-learning-header glass-card">
-          <div className="learning-badge">
-            <span className="live-pulse"></span>
-            <FiCompass /> ACTIVE RESEARCH & EXPANSION
-          </div>
-          <h3>Generative AI & Agentic Systems (Currently Learning)</h3>
-          <p>
-            Emerging frontiers in <strong>Generative AI, Vector Search, and Autonomous Multi-Agent Graphs</strong> 
-            actively being learned and prototyped. Not listed as mastered.
-          </p>
+      {/* CONTROLS: GROUP FILTER + INSTANT SKILL SEARCH */}
+      <div className="skills-controls-bar">
+        <div className="skills-filter-tabs">
+          {GROUPS.map((group) => (
+            <button
+              key={group}
+              className={`filter-tab-btn ${activeGroup === group ? "active" : ""}`}
+              onClick={() => setActiveGroup(group)}
+            >
+              {group}
+            </button>
+          ))}
         </div>
 
-        <div className="currently-learning-grid">
-          {skillsData.currentlyLearning.map((item, idx) => (
+        <div className="skills-search-box glass-card">
+          <FiSearch className="search-icon" />
+          <input
+            type="text"
+            placeholder="Filter skills (e.g. LangGraph, Kafka, FastAPI, HLD)..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label="Filter technical skills"
+          />
+        </div>
+      </div>
+
+      {/* BENTO SKILLS GRID */}
+      {filteredCategories.length === 0 ? (
+        <div className="glass-card empty-skills-msg">
+          No skills matched "{searchQuery}". Try clearing the filter.
+        </div>
+      ) : (
+        <div className="skills-bento-grid">
+          {filteredCategories.map((cat, idx) => (
             <motion.div
-              key={idx}
-              className="glass-card learning-card"
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
+              key={cat.id}
+              className="glass-card skill-bento-card"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.35, delay: idx * 0.06 }}
+              transition={{ duration: 0.35, delay: idx * 0.04 }}
             >
-              <div className="learning-card-top">
-                <span className="learning-tag-pill">{item.tag}</span>
-                <span className="learning-status-indicator">In Progress</span>
+              <div className="skill-bento-header">
+                <div>
+                  <span className="skill-group-tag" style={{ color: cat.accent }}>
+                    <FiLayers /> {cat.group}
+                  </span>
+                  <h3>{cat.title}</h3>
+                </div>
+                <span className="skill-count-pill">{cat.skills.length}</span>
               </div>
-              <h4>{item.name}</h4>
-              <p>{item.desc}</p>
+
+              <p className="skill-bento-desc">{cat.description}</p>
+
+              <div className="skill-chips-wrap">
+                {cat.skills.map((skill) => (
+                  <span
+                    key={skill}
+                    className="skill-bento-chip"
+                    style={{ borderColor: `${cat.accent}35` }}
+                  >
+                    <span className="chip-dot" style={{ background: cat.accent }}></span>
+                    {skill}
+                  </span>
+                ))}
+              </div>
             </motion.div>
           ))}
         </div>
-      </div>
+      )}
     </section>
   );
 }

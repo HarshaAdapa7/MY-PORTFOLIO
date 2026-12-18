@@ -1,63 +1,51 @@
 export const experienceData = [
   {
-    id: "exp-1",
+    id: "gnan-tech-hub",
     category: "Internship",
-    role: "AI & Full Stack Developer Intern",
-    company: "Tech Innovation Lab / Academic Projects",
-    duration: "2024 - Present",
-    location: "Visakhapatnam, AP, India",
+    role: "Software Developer Intern",
+    company: "Gnan Tech Hub",
+    badge: "On-site • Startup",
+    duration: "Aug 2026 – Present",
+    location: "On-site (Startup)",
+    current: true,
     responsibilities: [
-      "Architected real-time web applications using React, Node.js, and FastAPI.",
-      "Engineered NLP text classification model achieving 92%+ validation accuracy for news verification.",
-      "Implemented RESTful API endpoints with authentication, rate limiting, and structured JSON schemas.",
-      "Collaborated on computer vision simulation algorithms for traffic queue modeling using OpenCV."
+      "Contributing to the development of real-world software applications in a fast-paced startup environment.",
+      "Applying software engineering practices across application development, implementation, debugging, and problem-solving.",
+      "Working with modern development technologies and collaborating directly on practical product requirements.",
     ],
-    technologies: ["React", "FastAPI", "Python", "Node.js", "OpenCV", "Machine Learning", "PostgreSQL"],
-    achievements: "Deployed 3+ live production web applications serving active user traffic."
+    technologies: ["Full-Stack Engineering", "API Design", "Debugging", "Modern Web Tech", "Agile"],
+    impact: "Shipping production-facing software modules in an on-site startup engineering team.",
   },
   {
-    id: "exp-2",
-    category: "Research Projects",
-    role: "Student AI Researcher",
-    company: "ANITS Computer Science Dept.",
-    duration: "2024",
-    location: "Visakhapatnam, India",
-    responsibilities: [
-      "Researched computer vision techniques for real-time multi-lane vehicle queue tracking.",
-      "Analyzed performance trade-offs between background subtraction and YOLO contour tracking models.",
-      "Published benchmark comparison reports and documented system architecture metrics."
-    ],
-    technologies: ["Python", "OpenCV", "YOLO", "Data Analysis", "Matplotlib"],
-    achievements: "Built working 4-way intersection simulation prototype presented at college technical symposium."
-  },
-  {
-    id: "exp-3",
-    category: "Team Projects",
-    role: "Technical Lead",
-    company: "Healthcare AI Assistant Project (Arogya Mitra)",
-    duration: "2023 - 2024",
-    location: "Remote / ANITS",
-    responsibilities: [
-      "Led team of 3 developers building voice-enabled healthcare triage application.",
-      "Integrated Azure AI Speech-to-Text APIs and localized hospital mapping APIs.",
-      "Designed smooth React UI with accessibility features for non-technical users."
-    ],
-    technologies: ["Azure AI", "React", "JavaScript", "REST APIs", "CSS3"],
-    achievements: "Successfully demonstrated live multilingual diagnostic assistant demo."
-  },
-  {
-    id: "exp-4",
-    category: "Freelancing",
-    role: "Full Stack Developer",
-    company: "Freelance Client Projects",
-    duration: "2023 - Present",
+    id: "genz-educatewing",
+    category: "Internship",
+    role: "Full Stack Development Intern",
+    company: "GenZ EducateWing",
+    badge: "Internship",
+    duration: "Feb 2026 – Apr 2026",
     location: "Remote",
+    current: false,
     responsibilities: [
-      "Developed custom responsive landing pages and dashboard web portals for independent clients.",
-      "Optimized website speed, SEO metadata, and lighthouse scores above 90+.",
-      "Integrated secure contact forms, analytics trackers, and cross-browser responsive layouts."
+      "Developed full-stack application features using React.js, Django, and MySQL.",
+      "Worked with REST APIs, frontend-backend integration, database operations, and application debugging.",
     ],
-    technologies: ["React", "Tailwind CSS", "Node.js", "HTML5/CSS3", "JavaScript"],
-    achievements: "Delivered 100% on-time client projects with positive client reviews."
-  }
+    technologies: ["React.js", "Django", "MySQL", "REST APIs", "Frontend-Backend Integration"],
+    impact: "Delivered end-to-end full-stack modules integrating React interfaces with Django REST APIs and MySQL.",
+  },
+  {
+    id: "istudio",
+    category: "Internship",
+    role: "Data Analytics Intern",
+    company: "iStudio",
+    badge: "Internship",
+    duration: "Dec 2025 – Jan 2026",
+    location: "Remote",
+    current: false,
+    responsibilities: [
+      "Performed data cleaning, preprocessing, and exploratory data analysis (EDA) using Python and SQL.",
+      "Worked on data transformation and reporting pipelines to support data-driven business insights.",
+    ],
+    technologies: ["Python", "SQL", "Pandas", "EDA", "Data Transformation", "Reporting"],
+    impact: "Transformed raw datasets into clean analytical reports using Python and SQL.",
+  },
 ];

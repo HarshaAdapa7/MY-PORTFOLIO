@@ -1,209 +1,253 @@
 export const projectsData = [
   {
-    id: "traffic-management",
-    title: "AI-Powered Traffic Management System",
-    category: "Featured AI Projects",
-    status: "Production Prototype",
+    id: "room-of-non-living-things",
+    title: "Room of Non-Living Things — Autonomous Multi-Agent Environment",
+    category: "Agentic AI",
+    badge: "Agentic AI Application",
+    status: "Flagship • Agentic AI",
     flagship: true,
-    thumbnail: "https://images.unsplash.com/photo-1506521781263-d8422e82f27a?q=80&w=800&auto=format&fit=crop",
-    problem: "Static traffic signal timers cause severe gridlock, fuel wastage, and emergency response delays at dense Indian urban intersections.",
-    solution: "Engineered a real-time computer vision system using OpenCV & queue-based simulation that dynamically calculates lane density and optimizes green-light timings for 4-way intersections.",
+    thumbnail: "https://images.unsplash.com/photo-1677442136019-21780ecad995?q=80&w=900&auto=format&fit=crop",
+    problem:
+      "Traditional smart environments treat everyday objects as passive endpoints rather than autonomous entities capable of contextual reasoning and collaborative problem solving.",
+    solution:
+      "Built an interactive AI-powered environment where everyday non-living objects are modeled as independent intelligent agents with shared context, task reasoning, and inter-agent communication protocols.",
     features: [
-      "Real-time vehicle counting and density calculation per lane",
-      "Dynamic green-light timing algorithm reducing idle wait time",
-      "4-way intersection matrix simulation logic",
-      "Priority pathing algorithm for emergency vehicles (Ambulance/Fire)"
+      "Individual intelligent agent personas & localized context for everyday objects",
+      "Agent-level task reasoning to interpret human requests and trigger coordinated responses",
+      "Shared environment state & inter-agent communication bus",
+      "Multi-agent orchestration enabling autonomous collaborative task execution",
     ],
     metrics: [
-      { label: "Cycle Recalculation", value: "Every 15s" },
-      { label: "Intersection Simulation", value: "4-Way Matrix" },
-      { label: "Vision Processing", value: "Real-time OpenCV" }
+      { label: "Architecture", value: "Multi-Agent" },
+      { label: "Core Pattern", value: "Shared Context" },
+      { label: "Domain", value: "Agentic AI" },
     ],
-    tags: ["Python", "OpenCV", "Computer Vision", "AI Simulation", "Queue Matrix Logic"],
+    tags: [
+      "Agentic AI",
+      "Multi-Agent Systems",
+      "Agent Orchestration",
+      "Agent Communication",
+      "LLMs",
+      "Python",
+    ],
+    github: "https://github.com/HarshaAdapa7",
+    architecture: {
+      diagram:
+        "Human Prompt ➔ Environment Context Router ➔ Object Agents (Agent A / B / C) ➔ Shared State & Inter-Agent Bus ➔ Orchestrator Reasoning Loop ➔ Coordinated Action Output",
+      details: [
+        "Context Layer: Maintains shared spatial and temporal memory across all object agents.",
+        "Communication Protocol: Structured message passing allowing agents to negotiate and delegate sub-tasks.",
+        "Task Execution: Tool-augmented LLM reasoning loops translating goals into concrete actions.",
+      ],
+    },
+  },
+  {
+    id: "voice-of-store-engine",
+    title: "Voice-of-Store Engine — Agentic Retail Intelligence Platform",
+    category: "Agentic AI",
+    badge: "Agentic AI Application",
+    status: "Flagship • Agentic AI",
+    flagship: true,
+    thumbnail: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=900&auto=format&fit=crop",
+    problem:
+      "Retail teams struggle to synthesize messy, multilingual, and code-mixed feedback scattered across customer reviews, in-app ratings, store notes, and support chats into timely operational fixes.",
+    solution:
+      "Designed an agentic retail intelligence platform powered by specialized collaborating AI agents for multilingual feedback parsing, issue classification, severity evaluation, evidence extraction, and automated escalation.",
+    features: [
+      "Handles multilingual and code-mixed retail feedback (reviews, ratings, store notes, support logs)",
+      "Automated orchestration between specialized Analysis, Evidence, Severity, and Reporting agents",
+      "Issue classification, severity scoring, and emerging operational trend detection",
+      "Evidence-backed escalation reports for store and operations managers",
+    ],
+    metrics: [
+      { label: "Input Streams", value: "4+ Channels" },
+      { label: "Language Support", value: "Multilingual" },
+      { label: "Pipeline", value: "Agentic Orchestration" },
+    ],
+    tags: [
+      "Agentic AI",
+      "Multi-Agent Orchestration",
+      "LLMs",
+      "NLP",
+      "LangGraph",
+      "Python",
+      "RAG",
+    ],
+    github: "https://github.com/HarshaAdapa7",
+    architecture: {
+      diagram:
+        "Multilingual Reviews / Notes / Chats ➔ Ingestion & Normalization ➔ Classifier Agent ➔ Evidence Evaluator Agent ➔ Severity & Trend Agent ➔ Escalation Report Generator",
+      details: [
+        "Multilingual NLP: Handles code-mixed customer feedback without losing operational intent.",
+        "Agent Pipeline: Specialized agents verify root causes with supporting evidence quotes before escalating.",
+        "Actionable Output: Surfaces severity levels and recurring store issues automatically.",
+      ],
+    },
+  },
+  {
+    id: "ai-academic-operations",
+    title: "AI Academic Operations Platform",
+    category: "Full-Stack",
+    badge: "Full-Stack Application",
+    status: "In Active Development",
+    flagship: false,
+    thumbnail: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=900&auto=format&fit=crop",
+    problem:
+      "Educational institutions face complex scheduling conflicts, manual timetable adjustments, and fragmented academic workflow management.",
+    solution:
+      "Developing a full-stack academic operations platform with structured relational database design, constraint-aware timetable management, and AI-assisted scheduling automation.",
+    features: [
+      "Institutional scheduling & academic workflow management module",
+      "Relational database architecture handling faculty, room, and slot constraints",
+      "Constraint validation engine preventing resource and time clashes",
+      "AI-assisted scheduling exploration for automated academic operations",
+    ],
+    metrics: [
+      { label: "Focus", value: "Constraint Scheduling" },
+      { label: "Stack", value: "Full-Stack + AI" },
+      { label: "Core", value: "Database Design" },
+    ],
+    tags: ["React.js", "Backend APIs", "Database Design", "Constraint Logic", "AI Automation"],
+    github: "https://github.com/HarshaAdapa7",
+    architecture: {
+      diagram:
+        "Admin & Faculty UI ➔ REST API Layer ➔ Constraint & Scheduling Solver ➔ AI Assistant Layer ➔ Relational Database (Timetables / Resources)",
+      details: [
+        "Schema Design: Normalized tables for courses, instructors, rooms, and conflict rules.",
+        "Automation: Exploring intelligent heuristics and LLM-assisted workflow triggers.",
+      ],
+    },
+  },
+  {
+    id: "smart-ai-traffic",
+    title: "Smart AI Traffic Management System",
+    category: "AI/ML & Data",
+    badge: "AI/ML Project",
+    status: "Completed",
+    flagship: false,
+    thumbnail: "https://images.unsplash.com/photo-1506521781263-d8422e82f27a?q=80&w=900&auto=format&fit=crop",
+    problem:
+      "Fixed-timer traffic signals amplify urban congestion, cause avoidable fuel waste, and delay priority vehicles during peak hours.",
+    solution:
+      "Built an intelligent AI-driven traffic management system applying computer vision and data-driven decision logic to optimize traffic flow across multi-lane intersections.",
+    features: [
+      "Real-time vehicle density analysis and queue-based lane monitoring",
+      "Data-driven signal timing decision engine adapting to live traffic load",
+      "4-way intersection simulation logic with emergency vehicle priority",
+    ],
+    metrics: [
+      { label: "Logic", value: "Dynamic Queue" },
+      { label: "Vision", value: "OpenCV / AI" },
+      { label: "Mode", value: "4-Way Simulation" },
+    ],
+    tags: ["Python", "OpenCV", "Computer Vision", "AI/ML", "Decision Systems"],
     github: "https://github.com/HarshaAdapa7/Trafic-Management-System-",
     architecture: {
-      diagram: "Video Feed / Camera Input ➔ Frame Extraction ➔ OpenCV Contour & Vehicle Detection ➔ Lane Density Queue Evaluator ➔ Dynamic Timing Algorithm ➔ 4-Way Traffic Signal Controller UI",
+      diagram:
+        "Traffic Feed ➔ Frame Extraction ➔ Vehicle Detection & Counting ➔ Queue Density Evaluator ➔ Dynamic Signal Optimizer ➔ Intersection Dashboard",
       details: [
-        "Vision Pipeline: Background subtraction & contour bounding boxes tracking vehicle flow.",
-        "Signal Controller: Priority queue evaluation algorithm adjusting signal durations dynamically.",
-        "Impact: Demonstrated significant wait-time reduction over fixed-timer models."
-      ]
-    }
+        "Vision Engine: Contour and background subtraction tracking per-lane density.",
+        "Decision Engine: Adaptive timing matrix recalculating signal allocation from live queue data.",
+      ],
+    },
   },
   {
     id: "fake-news-detector",
     title: "Fake News Detection & Classification System",
-    category: "Featured AI Projects",
-    status: "Production",
-    thumbnail: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=80&w=800&auto=format&fit=crop",
-    problem: "Rapid spread of misinformation on social networks creates social friction and requires fast, automated textual verification.",
-    solution: "Developed an end-to-end NLP classification pipeline using TF-IDF n-gram vectorization and Support Vector Machine (SVM) binary classification deployed on Streamlit.",
+    category: "AI/ML & Data",
+    badge: "NLP / ML Web App",
+    status: "Live Production",
+    flagship: false,
+    thumbnail: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?q=80&w=900&auto=format&fit=crop",
+    problem:
+      "Rapid circulation of unverified digital articles makes manual fact-checking slow and error-prone.",
+    solution:
+      "Engineered an end-to-end NLP classification pipeline using TF-IDF n-gram vectorization and Linear SVM deployed as a live Streamlit web application.",
     features: [
-      "NLP text preprocessing: tokenization, stopword removal, lemmatization",
-      "TF-IDF vectorizer capturing unigrams and bigrams",
-      "Support Vector Machine (SVM) classifier with confidence probabilities",
-      "Interactive Streamlit web interface for live article verification"
+      "NLP preprocessing pipeline (tokenization, stopword filtering, lemmatization)",
+      "TF-IDF feature extraction paired with tuned Linear SVM classifier",
+      "Live interactive Streamlit interface with prediction confidence readout",
     ],
     metrics: [
-      { label: "Model Validation Accuracy", value: ">92%" },
-      { label: "Inference Latency", value: "<150ms" },
-      { label: "Classifier", value: "Linear SVM" }
+      { label: "Validation Accuracy", value: ">92%" },
+      { label: "Deployment", value: "Render Live" },
+      { label: "Model", value: "TF-IDF + SVM" },
     ],
-    tags: ["Python", "NLP", "Machine Learning", "scikit-learn", "SVM", "TF-IDF", "Streamlit"],
+    tags: ["Python", "NLP", "Scikit-learn", "SVM", "TF-IDF", "Streamlit"],
     demo: "https://news-detection-fake-real.onrender.com",
     github: "https://github.com/HarshaAdapa7/NEWS-DETECTION-FAKE-REAL-",
     architecture: {
-      diagram: "Raw News Article ➔ Text Cleaning & Lemmatization ➔ TF-IDF Feature Matrix ➔ SVM Decision Function ➔ Confidence Score Calculation ➔ Streamlit Dashboard UI",
+      diagram:
+        "News Article Text ➔ NLTK Cleaning & Lemmatization ➔ TF-IDF Vectorizer ➔ SVM Classifier ➔ Confidence Score ➔ Streamlit Web UI",
       details: [
-        "Text Preprocessing: NLTK pipeline cleaning punctuation, stopwords, and stemming.",
-        "Model Training: scikit-learn LinearSVC with hyperparameter tuning yielding >92% test accuracy.",
-        "Deployment: Dockerized Streamlit interface deployed on cloud web service."
-      ]
-    }
-  },
-  {
-    id: "arogya-mitra",
-    title: "Arogya Mitra — Multilingual AI Health Assistant",
-    category: "Featured AI Projects",
-    status: "Production",
-    thumbnail: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=800&auto=format&fit=crop",
-    problem: "Lack of immediate, localized medical triage advice and hospital navigation for non-English speaking and rural patients.",
-    solution: "Architected a voice-and-text enabled healthcare assistant utilizing Azure Cognitive Services for multilingual speech recognition, symptom triage, and nearest hospital discovery.",
-    features: [
-      "Multilingual speech-to-text and text-to-speech using Azure AI",
-      "Intelligent symptom triage engine with recommendation rules",
-      "Geolocation-based hospital and clinic discovery",
-      "Medicine reminder scheduling system"
-    ],
-    metrics: [
-      { label: "Modalities", value: "Voice & Text" },
-      { label: "Cloud Provider", value: "Microsoft Azure AI" },
-      { label: "Interface", value: "React Web App" }
-    ],
-    tags: ["Azure AI", "Cognitive Services", "Speech Recognition", "NLP", "React", "Healthcare Tech"],
-    demo: "https://1drv.ms/v/c/11e9fc7af942e3f1/IQBW5KPC7IiNSoM1W-Bzxh1IAak3eFN8XW6L9Umr_sEjjZc",
-    architecture: {
-      diagram: "User Voice/Text ➔ Azure Speech SDK ➔ Azure Cognitive Services NLP Intent Parsing ➔ Medical Triage Rules ➔ Geolocation Hospital API ➔ Multilingual Audio/Visual Response",
-      details: [
-        "Speech Engine: Azure Cognitive Speech SDK for real-time speech translation and transcription.",
-        "Location Service: GPS coordinate mapping to verified regional hospital directories."
-      ]
-    }
+        "Feature Pipeline: Unigram and bigram TF-IDF matrix construction.",
+        "Production Hosting: Deployed live on Render for instant user testing.",
+      ],
+    },
   },
   {
     id: "blogging-platform",
-    title: "Real-Time Collaborative Blogging Ecosystem",
-    category: "Full-Stack Projects",
-    status: "Production",
-    thumbnail: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=800&auto=format&fit=crop",
-    problem: "Modern content writers need real-time reader engagement feedback and voice dictation for faster article creation.",
-    solution: "Engineered a full-stack social blogging platform with WebSocket live viewer tracking, floating clap reactions, voice-to-text dictation, and secure JWT authentication.",
+    title: "Real-Time Social Blogging Platform",
+    category: "Full-Stack",
+    badge: "Full-Stack App",
+    status: "Completed",
+    flagship: false,
+    thumbnail: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=900&auto=format&fit=crop",
+    problem:
+      "Content writers need live audience feedback and streamlined voice-assisted drafting tools in a modern full-stack workspace.",
+    solution:
+      "Created a full-stack social blogging platform with WebSocket live reader tracking, voice-to-text dictation, floating reactions, and JWT authentication.",
     features: [
-      "Real-time WebSocket reader count & interaction tracking",
-      "AI voice dictation for rapid draft creation",
-      "Floating applause animations & article bookmarking",
-      "Secure JWT authentication with bcrypt password hashing"
+      "Real-time WebSocket reader tracking & engagement animations",
+      "Speech-to-text dictation support for faster content authoring",
+      "JWT-authenticated REST APIs backed by MongoDB",
     ],
     metrics: [
-      { label: "Real-Time Protocol", value: "WebSockets" },
-      { label: "Auth Protocol", value: "JWT Bearer" },
-      { label: "Architecture", value: "REST + Socket.io" }
+      { label: "Real-Time", value: "WebSockets" },
+      { label: "Auth", value: "JWT" },
+      { label: "Stack", value: "MERN" },
     ],
-    tags: ["React", "Node.js", "Express.js", "WebSockets", "JWT", "MongoDB", "REST APIs"],
+    tags: ["React.js", "Node.js", "Express.js", "MongoDB", "WebSockets", "JWT"],
     github: "https://github.com/HarshaAdapa7/Blogging-Platform",
     architecture: {
-      diagram: "React Client ➔ Node.js Express REST API ➔ JWT Auth Middleware ➔ WebSocket Server ➔ MongoDB Database ➔ Voice Dictation Web API",
+      diagram:
+        "React Client ➔ Express REST API + JWT Auth ➔ WebSocket Server ➔ MongoDB Persistence ➔ Speech Dictation API",
       details: [
-        "State Engine: WebSocket broadcasting live reader session updates across clients.",
-        "Security: Token-based authentication with role separation and route guards."
-      ]
-    }
+        "Event Sync: Socket layer broadcasts live viewer count across active readers.",
+      ],
+    },
   },
   {
     id: "earthquake-analytics",
-    title: "Global Seismic Trends & Earthquake Analytics",
-    category: "Machine Learning Projects",
-    status: "Production",
-    thumbnail: "https://images.unsplash.com/photo-1508873696983-2df515122519?q=80&w=800&auto=format&fit=crop",
-    problem: "Raw seismic sensor datasets are multi-dimensional and complex, making rapid geospatial pattern recognition difficult for emergency analysts.",
-    solution: "Designed comprehensive analytical data models and interactive Power BI dashboards calculating rolling average magnitude, depth distribution, and fault line correlations.",
+    title: "Global Earthquake Analytics Dashboard",
+    category: "AI/ML & Data",
+    badge: "Data Analytics",
+    status: "Completed",
+    flagship: false,
+    thumbnail: "https://images.unsplash.com/photo-1508873696983-2df515122519?q=80&w=900&auto=format&fit=crop",
+    problem:
+      "Raw seismic event logs are dense and make regional magnitude and depth trends hard to interpret quickly.",
+    solution:
+      "Built interactive Power BI analytics dashboards with custom DAX measures, geospatial fault-line heatmaps, and depth-magnitude correlation visuals.",
     features: [
-      "Interactive global seismic heatmap with geospatial clustering",
-      "Magnitude vs focal depth correlation scatter analysis",
-      "Time-series trend forecasting across major fault lines",
-      "Automated ETL data cleaning pipeline"
+      "Global seismic heatmap with region and magnitude slicing",
+      "Depth vs magnitude correlation plots and rolling averages via DAX",
+      "Clean ETL pipeline normalizing coordinate and timestamp fields",
     ],
     metrics: [
-      { label: "Data Source", value: "USGS Seismic" },
-      { label: "Tooling", value: "Power BI & DAX" },
-      { label: "Analytics", value: "Geospatial ETL" }
+      { label: "BI Tool", value: "Power BI" },
+      { label: "Calculations", value: "Custom DAX" },
+      { label: "Focus", value: "Geospatial EDA" },
     ],
-    tags: ["Power BI", "DAX", "Data Analytics", "Geospatial Analysis", "ETL"],
+    tags: ["Power BI", "DAX", "Data Analytics", "ETL", "Visualization"],
     demo: "https://drive.google.com/drive/folders/1qrqvhexYQeRKScBehFwiPXiQ6ZmkNppI",
     github: "https://github.com/HarshaAdapa7/Earth-Quake-Analysis",
     architecture: {
-      diagram: "USGS Seismic Feed ➔ Python / Power Query ETL Cleaning ➔ Relational Data Model ➔ DAX Metric Calculation ➔ Interactive Visual Dashboard Reports",
+      diagram:
+        "USGS Seismic Dataset ➔ ETL Cleaning ➔ Relational Data Model ➔ DAX Measures ➔ Interactive Power BI Report",
       details: [
-        "ETL Pipeline: Automated normalization resolving coordinate anomalies and timestamp formatting.",
-        "Measures: Custom DAX formulas computing moving magnitude averages and risk classification."
-      ]
-    }
+        "Data Modeling: Structured star-schema model enabling millisecond cross-filtering.",
+      ],
+    },
   },
-  {
-    id: "rag-doc-agent",
-    title: "RAG Document Intelligence & Retrieval Agent",
-    category: "Currently Building",
-    status: "In Active Development",
-    thumbnail: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800&auto=format&fit=crop",
-    problem: "Enterprise teams struggle to query dense PDF documents accurately without hallucination or missing page citations.",
-    solution: "Building a hybrid RAG (Retrieval-Augmented Generation) system utilizing LangChain, HuggingFace embeddings, ChromaDB vector store, and FastAPI with streaming responses.",
-    features: [
-      "Semantic chunking with metadata tracking (page, section)",
-      "Dense vector embeddings indexed in ChromaDB local store",
-      "Hybrid semantic + BM25 keyword retrieval",
-      "FastAPI streaming endpoint returning answers with exact source citations"
-    ],
-    metrics: [
-      { label: "Framework", value: "LangChain" },
-      { label: "Vector DB", value: "ChromaDB" },
-      { label: "Backend API", value: "FastAPI" }
-    ],
-    tags: ["FastAPI", "Python", "RAG", "LangChain", "ChromaDB", "Vector Databases", "LLMs"],
-    github: "https://github.com/HarshaAdapa7",
-    architecture: {
-      diagram: "Document Ingestion ➔ Recursive Text Splitter ➔ HuggingFace Embeddings ➔ ChromaDB Vector Index ➔ LangChain Retrieval Chain ➔ LLM Response + Source Citations",
-      details: [
-        "Vector Engine: ChromaDB vector store with cosine distance scoring threshold.",
-        "Backend: FastAPI async endpoints with streaming token generation."
-      ]
-    }
-  },
-  {
-    id: "llm-code-assistant",
-    title: "Multi-Agent Code Review & Security Inspector",
-    category: "Currently Building",
-    status: "Planned / Prototyping",
-    thumbnail: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=800&auto=format&fit=crop",
-    problem: "Manual pull request reviews consume significant engineering time and frequently miss subtle security bugs or unhandled edge cases.",
-    solution: "Designing a stateful multi-agent system powered by LangGraph that autonomously reviews code diffs, runs static linting checks, and generates unit tests for uncovered code paths.",
-    features: [
-      "Stateful multi-agent orchestration via LangGraph directed graphs",
-      "Static code analysis & security vulnerability detection",
-      "Automated unit test generation for uncovered paths",
-      "GitHub PR Bot integration for automated feedback comments"
-    ],
-    metrics: [
-      { label: "Agentic Framework", value: "LangGraph" },
-      { label: "Execution", value: "Async Python" },
-      { label: "Target", value: "CI/CD Automation" }
-    ],
-    tags: ["LangGraph", "AI Agents", "Python", "Docker", "LLMs", "FastAPI"],
-    github: "https://github.com/HarshaAdapa7",
-    architecture: {
-      diagram: "GitHub Webhook ➔ Code Analyzer Agent ➔ Security Inspector Agent ➔ Test Generator Agent ➔ Supervisor Agent ➔ Automated PR Comment Bot",
-      details: [
-        "State Management: LangGraph state machine tracking agent execution steps and memory checkpoints."
-      ]
-    }
-  }
 ];

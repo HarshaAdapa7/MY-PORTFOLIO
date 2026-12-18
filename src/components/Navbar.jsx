@@ -1,22 +1,20 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FiMenu, FiX, FiFileText, FiCpu } from "react-icons/fi";
+import { FiMenu, FiX, FiFileText, FiCpu, FiZap } from "react-icons/fi";
 import ThemeToggle from "./ThemeToggle";
 
 const navLinks = [
   { name: "Home", href: "#home" },
   { name: "About", href: "#about" },
   { name: "Skills", href: "#skills" },
-  { name: "Projects", href: "#projects" },
-  { name: "GitHub", href: "#github" },
-  { name: "Achievements", href: "#achievements" },
   { name: "Experience", href: "#experience" },
+  { name: "Projects", href: "#projects" },
+  { name: "Achievements", href: "#achievements" },
   { name: "Education", href: "#education" },
-  { name: "Roadmap", href: "#roadmap" },
   { name: "Contact", href: "#contact" },
 ];
 
-export default function Navbar() {
+export default function Navbar({ onOpenAI }) {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
@@ -25,7 +23,6 @@ export default function Navbar() {
     const handleScroll = () => {
       setScrolled(window.scrollY > 30);
 
-      // Section intersection observer fallback
       const sections = navLinks.map((link) => link.href.substring(1));
       const scrollPosition = window.scrollY + 200;
 
@@ -47,8 +44,12 @@ export default function Navbar() {
       <nav className="navbar-container glass-nav">
         {/* LOGO */}
         <a href="#home" className="nav-logo">
-          <span className="logo-icon"><FiCpu /></span>
-          <span className="logo-text">Harsha <span className="logo-accent">Adapa</span></span>
+          <span className="logo-icon">
+            <FiCpu />
+          </span>
+          <span className="logo-text">
+            Harsha <span className="logo-accent">Adapa</span>
+          </span>
         </a>
 
         {/* DESKTOP NAV LINKS */}
@@ -69,6 +70,10 @@ export default function Navbar() {
         {/* ACTIONS */}
         <div className="nav-actions">
           <ThemeToggle />
+
+          <button type="button" className="nav-ai-btn" onClick={() => onOpenAI?.()}>
+            <FiZap /> <span>AI Copilot</span>
+          </button>
 
           <a href="#resume" className="nav-resume-btn">
             <FiFileText /> <span>Resume</span>
@@ -110,12 +115,24 @@ export default function Navbar() {
                 </li>
               ))}
               <li>
+                <button
+                  type="button"
+                  className="mobile-ai-link"
+                  onClick={() => {
+                    setIsOpen(false);
+                    onOpenAI?.();
+                  }}
+                >
+                  <FiZap /> Open AI Assistant
+                </button>
+              </li>
+              <li>
                 <a
                   href="#resume"
                   className="mobile-resume-link"
                   onClick={() => setIsOpen(false)}
                 >
-                  <FiFileText /> Download Resume
+                  <FiFileText /> View / Print Resume
                 </a>
               </li>
             </ul>
