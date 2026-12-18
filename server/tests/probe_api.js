@@ -54,6 +54,7 @@ try {
 
   const voiceRes = await fetch(`http://127.0.0.1:${port}/api/voice/ephemeral-token`, {
     method: "POST",
+    headers: { Origin: `http://localhost:${port}` },
   });
   const voiceData = await voiceRes.json();
   console.log("EPHEMERAL VOICE TOKEN:", voiceRes.status, "| MODEL:", voiceData.model, "| HAS TOKEN:", Boolean(voiceData.token));

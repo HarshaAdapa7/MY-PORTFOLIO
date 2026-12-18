@@ -36,7 +36,8 @@ const SESSION_TTL_MINUTES = Number(process.env.SESSION_TTL_MINUTES || 30);
 const RATE_LIMIT_MAX = Number(process.env.RATE_LIMIT_MAX_PER_MIN || 40);
 
 const allowedOrigins = (
-  process.env.CORS_ORIGIN || "http://localhost:5173,http://127.0.0.1:5173,https://harshaadapa7.github.io"
+  process.env.CORS_ORIGIN ||
+  `http://localhost:5173,http://127.0.0.1:5173,http://localhost:${PORT},http://127.0.0.1:${PORT},https://harshaadapa7.github.io`
 )
   .split(",")
   .map((o) => o.trim())
@@ -55,7 +56,11 @@ app.use((req, res, next) => {
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
+      const isLocalLoopback =
+        typeof origin === "string" &&
+        /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+
+      if (!origin || isLocalLoopback || allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
       return callback(new Error(`Origin ${origin} not allowed by CORS`));
