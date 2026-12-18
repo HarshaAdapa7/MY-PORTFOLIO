@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
@@ -102,7 +103,17 @@ const initPromise = vectorStore.initialize().then((stats) => {
   return stats;
 });
 
+const DIST_DIR = path.join(ROOT_DIR, "dist");
+const HAS_DIST = fs.existsSync(path.join(DIST_DIR, "index.html"));
+
+if (HAS_DIST) {
+  app.use("/MY-PORTFOLIO", express.static(DIST_DIR));
+}
+
 app.get("/", async (_req, res) => {
+  if (HAS_DIST) {
+    return res.redirect("/MY-PORTFOLIO/");
+  }
   await initPromise;
   res.type("html").send(`<!DOCTYPE html>
 <html lang="en">
