@@ -3628,6 +3628,21 @@ section {
   border-bottom: 1px solid rgba(244, 63, 94, 0.35);
   color: #fda4af;
   font-size: 0.74rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.voice-inline-fix-btn {
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.2);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: var(--accent-cyan);
+  font-size: 0.72rem;
+  font-weight: 700;
+  flex-shrink: 0;
 }
 
 .ai-tool-event-line {
@@ -3721,7 +3736,20 @@ section {
 /* ==========================================================================
    RESPONSIVE MEDIA QUERIES
    ========================================================================== */
+@media (max-width: 1120px) {
+  .nav-links.desktop {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: block;
+  }
+}
+
 @media (max-width: 992px) {
+  .hero-section {
+    padding-top: 130px;
+  }
   .hero-container {
     grid-template-columns: 1fr;
     text-align: center;

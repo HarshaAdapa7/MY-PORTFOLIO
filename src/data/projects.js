@@ -257,7 +257,7 @@ export const projectsData = [
     badge: "Data Analytics",
     status: "Completed",
     flagship: false,
-    thumbnail: "https://images.unsplash.com/photo-1508873696983-2df515122519?q=80&w=900&auto=format&fit=crop",
+    thumbnail: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=900&auto=format&fit=crop",
     problem:
       "Raw seismic event logs are dense and make regional magnitude and depth trends hard to interpret quickly.",
     solution:

@@ -487,9 +487,24 @@ export default function AIAssistant({
                   </div>
                   <div className="ai-health-mini">
                     Status: <strong>{health?.ok ? `Connected (${health.chatModel})` : health?.reason || "Disconnected"}</strong>
-                    <button type="button" onClick={refreshHealth} className="mini-refresh-btn">
-                      <FiRefreshCw /> Retry
-                    </button>
+                    <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                      {!health?.ok && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            setDraftBackendUrl("http://localhost:8787");
+                            setApiBaseUrl("http://localhost:8787");
+                            await refreshHealth();
+                          }}
+                          className="mini-refresh-btn"
+                        >
+                          Use Localhost:8787
+                        </button>
+                      )}
+                      <button type="button" onClick={refreshHealth} className="mini-refresh-btn">
+                        <FiRefreshCw /> Retry
+                      </button>
+                    </div>
                   </div>
                 </motion.form>
               )}
@@ -571,6 +586,25 @@ export default function AIAssistant({
             {voiceError && (
               <div className="ai-voice-error-bar">
                 <span>{voiceError}</span>
+                {voiceError.includes("Backend URL") && (
+                  <button
+                    type="button"
+                    className="voice-inline-fix-btn"
+                    onClick={async () => {
+                      setDraftBackendUrl("http://localhost:8787");
+                      setApiBaseUrl("http://localhost:8787");
+                      const h = await refreshHealth();
+                      if (h?.ok) {
+                        setVoiceError("");
+                        startVoiceConversation();
+                      } else {
+                        setShowSettings(true);
+                      }
+                    }}
+                  >
+                    Connect Localhost:8787
+                  </button>
+                )}
               </div>
             )}
 
