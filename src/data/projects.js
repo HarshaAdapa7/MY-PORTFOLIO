@@ -186,6 +186,39 @@ export const projectsData = [
     },
   },
   {
+    id: "arogya-mitra",
+    title: "Arogya Mitra — Multilingual AI Health Assistant",
+    category: "AI/ML & Data",
+    badge: "Healthcare AI App",
+    status: "Completed",
+    flagship: false,
+    thumbnail: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=900&auto=format&fit=crop",
+    problem:
+      "Rural and non-English speaking patients lack immediate, localized medical triage guidance and nearby hospital discovery.",
+    solution:
+      "Built a voice-and-text healthcare assistance application powered by Azure Cognitive Services for multilingual speech recognition, symptom triage, medicine schedules, and nearby clinic lookup.",
+    features: [
+      "Multilingual speech-to-text and text-to-speech via Azure AI",
+      "Symptom triage assistance and medicine reminder scheduling",
+      "Geolocation-based nearby hospital and clinic discovery",
+    ],
+    metrics: [
+      { label: "Modalities", value: "Voice & Text" },
+      { label: "Cloud AI", value: "Azure Cognitive" },
+      { label: "Frontend", value: "React" },
+    ],
+    tags: ["Azure AI", "Speech Recognition", "NLP", "React", "Healthcare Tech"],
+    demo: "https://1drv.ms/v/c/11e9fc7af942e3f1/IQBW5KPC7IiNSoM1W-Bzxh1IAak3eFN8XW6L9Umr_sEjjZc",
+    architecture: {
+      diagram:
+        "Voice / Text Input ➔ Azure Speech SDK ➔ Cognitive Services NLP Triage ➔ Hospital Geo Lookup ➔ Multilingual Audio/Text Response",
+      details: [
+        "Speech Pipeline: Azure Cognitive Speech SDK translating and transcribing regional patient queries.",
+        "Location Engine: Coordinate-based lookup matching nearby clinics and hospitals.",
+      ],
+    },
+  },
+  {
     id: "blogging-platform",
     title: "Real-Time Social Blogging Platform",
     category: "Full-Stack",

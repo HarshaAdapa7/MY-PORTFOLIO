@@ -20,9 +20,9 @@ import AIAssistant from "./components/AIAssistant";
 
 export default function App() {
   const [aiOpen, setAiOpen] = useState(false);
+  const [autoVoiceNonce, setAutoVoiceNonce] = useState(0);
   const [externalProject, setExternalProject] = useState(null);
   const [externalOpenATS, setExternalOpenATS] = useState(false);
-  const [voiceRequest, setVoiceRequest] = useState(null);
 
   const actionHandlers = useMemo(
     () => ({
@@ -42,12 +42,14 @@ export default function App() {
         if (resumeSection) resumeSection.scrollIntoView({ behavior: "smooth", block: "start" });
         setExternalOpenATS(true);
       },
-      triggerVoiceIntro: (mode) => {
-        setVoiceRequest({ mode, nonce: Date.now() });
-      },
     }),
     []
   );
+
+  const handleStartVoiceAI = () => {
+    setAiOpen(true);
+    setAutoVoiceNonce((n) => n + 1);
+  };
 
   return (
     <div className="app-container">
@@ -65,7 +67,7 @@ export default function App() {
 
       {/* Modernized Recruiter & Client Structure */}
       <main>
-        <Hero onOpenAI={() => setAiOpen(true)} voiceRequest={voiceRequest} />
+        <Hero onOpenAI={() => setAiOpen(true)} onStartVoiceAI={handleStartVoiceAI} />
         <About />
         <Skills />
         <Experience />
@@ -87,8 +89,13 @@ export default function App() {
       {/* Footer */}
       <Footer />
 
-      {/* End-to-End Gemini Portfolio Agent */}
-      <AIAssistant isOpen={aiOpen} setIsOpen={setAiOpen} actionHandlers={actionHandlers} />
+      {/* Autonomous Voice & RAG Recruiter Agent */}
+      <AIAssistant
+        isOpen={aiOpen}
+        setIsOpen={setAiOpen}
+        autoVoiceNonce={autoVoiceNonce}
+        actionHandlers={actionHandlers}
+      />
 
       {/* Floating Scroll To Top Action */}
       <ScrollToTop />

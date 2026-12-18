@@ -1,319 +1,433 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   FiX,
   FiSend,
-  FiVolume2,
-  FiVolumeX,
   FiMic,
   FiMicOff,
+  FiPhoneCall,
+  FiPhoneOff,
   FiZap,
-  FiArrowUpRight,
   FiTrash2,
   FiSettings,
-  FiKey,
   FiCheck,
+  FiVolumeX,
+  FiRefreshCw,
 } from "react-icons/fi";
 import profile from "../assets/profile.jpg";
-import { generateAIResponse } from "../utils/aiResponder";
+import { projectsData } from "../data/projects";
 import {
-  GeminiPortfolioAgent,
-  getAgentConnectionConfig,
-  saveAgentConnectionConfig,
-  DEFAULT_GEMINI_MODEL,
-} from "../utils/geminiAgent";
-import { speakText, stopSpeaking } from "../utils/speechEngine";
-
-const STARTER_PROMPTS = [
-  "Why should we hire Harsha for an AI Engineer role?",
-  "Open the Voice-of-Store Engine architecture and explain it",
-  "Summarize his 3 internships & startup impact",
-  "Check his live GitHub repos and latest commits",
-  "Show his ATS resume and hackathon wins",
-  "Play his technical voice self-introduction",
-];
+  fetchBackendHealth,
+  sendChatMessage,
+  resetSessionId,
+  getApiBaseUrl,
+  setApiBaseUrl,
+} from "../utils/harshaApiClient";
+import { GeminiLiveVoiceSession } from "../utils/liveVoiceClient";
 
 function renderFormattedText(text) {
-  return text.split("\n").map((line, lineIdx) => {
-    const parts = line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
-    return (
-      <p key={lineIdx} className="ai-msg-line">
-        {parts.map((part, pIdx) => {
-          if (part.startsWith("**") && part.endsWith("**")) {
-            return <strong key={pIdx}>{part.slice(2, -2)}</strong>;
-          }
-          if (part.startsWith("`") && part.endsWith("`")) {
-            return (
-              <code key={pIdx} className="ai-inline-code">
-                {part.slice(1, -1)}
-              </code>
-            );
-          }
-          return <span key={pIdx}>{part}</span>;
-        })}
-      </p>
-    );
-  });
+  return String(text || "")
+    .split("\n")
+    .map((line, lineIdx) => {
+      const parts = line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+      return (
+        <p key={lineIdx} className="ai-msg-line">
+          {parts.map((part, pIdx) => {
+            if (part.startsWith("**") && part.endsWith("**")) {
+              return <strong key={pIdx}>{part.slice(2, -2)}</strong>;
+            }
+            if (part.startsWith("`") && part.endsWith("`")) {
+              return (
+                <code key={pIdx} className="ai-inline-code">
+                  {part.slice(1, -1)}
+                </code>
+              );
+            }
+            return <span key={pIdx}>{part}</span>;
+          })}
+        </p>
+      );
+    });
 }
 
 function formatToolLabel(tool) {
-  if (tool.name === "navigate_to_section") return `Navigated to #${tool.args.sectionId}`;
+  if (tool.name === "search_harsha_knowledge")
+    return `RAG Search: "${tool.args?.query || ""}"`;
+  if (tool.name === "fetch_live_github_repos") return "Fetched Live GitHub Repos";
+  if (tool.name === "navigate_to_section") return `Scrolled to #${tool.args?.sectionId}`;
   if (tool.name === "open_project_architecture")
-    return `Opened Architecture: ${tool.args.projectId}`;
-  if (tool.name === "fetch_live_github_repos") return "Fetched Live GitHub API";
-  if (tool.name === "trigger_voice_self_intro")
-    return `Triggered Portrait Intro (${tool.args.mode || "quick"})`;
-  if (tool.name === "open_ats_resume") return "Opened ATS Resume Viewer";
+    return `Opened Architecture: ${tool.args?.projectId}`;
+  if (tool.name === "open_ats_resume") return "Opened ATS Resume";
   return tool.name;
 }
 
-export default function AIAssistant({ isOpen, setIsOpen, actionHandlers }) {
-  const [connCfg, setConnCfg] = useState(() => getAgentConnectionConfig());
-  const [showSettings, setShowSettings] = useState(false);
-  const [draftKey, setDraftKey] = useState(() => connCfg.apiKey || "");
-  const [draftProxy, setDraftProxy] = useState(() => connCfg.proxyUrl || "");
-  const [draftModel, setDraftModel] = useState(() => connCfg.model || DEFAULT_GEMINI_MODEL);
+const WELCOME_MESSAGE = {
+  id: "welcome-1",
+  role: "assistant",
+  text:
+    "Hey! Welcome to Harsha's portfolio. I'm **Harsha AI**, his AI representative. I can walk you through Harsha's professional journey, technical skills, Agentic AI projects, internships, and achievements. Click **Start Voice Conversation** to talk naturally, or ask anything below.",
+  sources: ["Harsha AI • RAG + Live Voice Agent"],
+};
 
-  const [messages, setMessages] = useState([
-    {
-      id: "welcome",
-      role: "assistant",
-      text:
-        "Hi! I'm **Harsha's Gemini Portfolio Agent**. I have end-to-end access to Harsha's entire resume, projects, system architectures, internships, certifications, and live GitHub repositories—and I can navigate the site or open diagrams on request.",
-      source:
-        connCfg.mode === "local-fallback"
-          ? "Local Resume Fallback (Connect Gemini Key for Full Agent)"
-          : `Gemini Agent (${connCfg.model})`,
-      sectionHref: "#about",
-      followUps: STARTER_PROMPTS.slice(0, 4),
-    },
-  ]);
+export default function AIAssistant({
+  isOpen,
+  setIsOpen,
+  autoVoiceNonce,
+  actionHandlers,
+}) {
+  const [health, setHealth] = useState(null);
+  const [showWelcomeCard, setShowWelcomeCard] = useState(true);
+  const [showSettings, setShowSettings] = useState(false);
+  const [draftBackendUrl, setDraftBackendUrl] = useState(() => getApiBaseUrl());
+
+  const [messages, setMessages] = useState([WELCOME_MESSAGE]);
   const [input, setInput] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [voiceOutput, setVoiceOutput] = useState(true);
-  const [isSpeakingReply, setIsSpeakingReply] = useState(false);
-  const [isListening, setIsListening] = useState(false);
+  const [isThinking, setIsThinking] = useState(false);
+
+  // Real-time Gemini Live Voice states
+  const [voiceState, setVoiceState] = useState("disconnected"); // disconnected | connecting | listening | thinking | speaking | reconnecting | error
+  const [isMuted, setIsMuted] = useState(false);
+  const [micVolume, setMicVolume] = useState(0);
+  const [liveUserDraft, setLiveUserDraft] = useState("");
+  const [liveAgentDraft, setLiveAgentDraft] = useState("");
+  const [voiceError, setVoiceError] = useState("");
 
   const scrollEndRef = useRef(null);
-  const recognitionRef = useRef(null);
-  const agentRef = useRef(null);
-  const msgIdRef = useRef(1);
+  const voiceClientRef = useRef(null);
+  const msgIdRef = useRef(2);
+  const userDraftRef = useRef("");
+  const agentDraftRef = useRef("");
 
-  if (!agentRef.current) {
-    agentRef.current = new GeminiPortfolioAgent();
-  }
+  const refreshHealth = useCallback(async () => {
+    const h = await fetchBackendHealth();
+    setHealth(h);
+    return h;
+  }, []);
 
-  const speechRecSupported =
-    typeof window !== "undefined" &&
-    ("SpeechRecognition" in window || "webkitSpeechRecognition" in window);
+  useEffect(() => {
+    refreshHealth();
+  }, [refreshHealth]);
 
   useEffect(() => {
     scrollEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, isOpen, isLoading]);
+  }, [messages, isThinking, liveUserDraft, liveAgentDraft, isOpen]);
 
   useEffect(() => {
     return () => {
-      stopSpeaking();
-      recognitionRef.current?.stop?.();
+      voiceClientRef.current?.disconnect();
     };
   }, []);
 
-  const handleClose = () => {
-    stopSpeaking();
-    setIsSpeakingReply(false);
-    setIsOpen(false);
+  const executeClientActions = useCallback(
+    (actions = []) => {
+      for (const act of actions) {
+        if (act.name === "navigate_to_section" && act.args?.sectionId) {
+          actionHandlers?.navigateToSection?.(act.args.sectionId);
+        } else if (act.name === "open_project_architecture" && act.args?.projectId) {
+          const proj = projectsData.find((p) => p.id === act.args.projectId);
+          if (proj) actionHandlers?.openProjectModal?.(proj);
+        } else if (act.name === "open_ats_resume") {
+          actionHandlers?.openATSResume?.();
+        }
+      }
+    },
+    [actionHandlers]
+  );
+
+  const flushLiveTurnToTranscript = useCallback(() => {
+    const uText = userDraftRef.current.trim();
+    const aText = agentDraftRef.current.trim();
+    if (!uText && !aText) return;
+
+    const additions = [];
+    if (uText) {
+      msgIdRef.current += 1;
+      additions.push({ id: `vu-${msgIdRef.current}`, role: "user", text: uText, viaVoice: true });
+    }
+    if (aText) {
+      msgIdRef.current += 1;
+      additions.push({
+        id: `va-${msgIdRef.current}`,
+        role: "assistant",
+        text: aText,
+        viaVoice: true,
+        sources: ["Gemini Live Voice • RAG Grounded"],
+      });
+    }
+
+    setMessages((prev) => [...prev, ...additions]);
+    userDraftRef.current = "";
+    agentDraftRef.current = "";
+    setLiveUserDraft("");
+    setLiveAgentDraft("");
+  }, []);
+
+  const startVoiceConversation = useCallback(async () => {
+    setIsOpen(true);
+    setShowWelcomeCard(false);
+    setVoiceError("");
+
+    if (voiceClientRef.current) {
+      voiceClientRef.current.disconnect();
+    }
+
+    const client = new GeminiLiveVoiceSession({
+      actionHandlers,
+      onStateChange: (nextState) => {
+        setVoiceState(nextState);
+        if (nextState === "disconnected") {
+          setMicVolume(0);
+          flushLiveTurnToTranscript();
+        }
+      },
+      onVolumeLevel: (vol) => setMicVolume(vol),
+      onUserTranscript: (chunk) => {
+        userDraftRef.current = `${userDraftRef.current} ${chunk}`.trim();
+        setLiveUserDraft(userDraftRef.current);
+      },
+      onAgentTranscript: (chunk) => {
+        agentDraftRef.current = `${agentDraftRef.current}${chunk}`;
+        setLiveAgentDraft(agentDraftRef.current);
+      },
+      onTurnComplete: () => {
+        flushLiveTurnToTranscript();
+      },
+      onToolExecuted: (tool) => {
+        msgIdRef.current += 1;
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `vt-${msgIdRef.current}`,
+            role: "system-tool",
+            tool,
+          },
+        ]);
+      },
+      onError: (errMsg) => {
+        setVoiceError(errMsg);
+      },
+    });
+
+    voiceClientRef.current = client;
+    setIsMuted(false);
+    try {
+      await client.connect();
+    } catch {
+      // handled in onError/onStateChange
+    }
+  }, [actionHandlers, flushLiveTurnToTranscript, setIsOpen]);
+
+  const stopVoiceConversation = useCallback(() => {
+    flushLiveTurnToTranscript();
+    voiceClientRef.current?.disconnect();
+    voiceClientRef.current = null;
+    setVoiceState("disconnected");
+    setMicVolume(0);
+  }, [flushLiveTurnToTranscript]);
+
+  // Allow Hero button ("Talk to Harsha AI" / "Live Voice AI") to open & trigger voice on explicit user click
+  useEffect(() => {
+    if (autoVoiceNonce) {
+      startVoiceConversation();
+    }
+  }, [autoVoiceNonce, startVoiceConversation]);
+
+  const handleToggleMute = () => {
+    const next = !isMuted;
+    setIsMuted(next);
+    voiceClientRef.current?.setMuted(next);
   };
 
-  const handleSaveSettings = (e) => {
+  const handleInterruptSpeech = () => {
+    voiceClientRef.current?.interruptPlayback();
+    setVoiceState("listening");
+  };
+
+  const handleSendText = async (e) => {
     e.preventDefault();
-    saveAgentConnectionConfig({
-      apiKey: draftKey,
-      proxyUrl: draftProxy,
-      model: draftModel,
-    });
-    const updated = getAgentConnectionConfig();
-    setConnCfg(updated);
-    agentRef.current.resetSession();
+    const trimmed = input.trim();
+    if (!trimmed || isThinking) return;
+
+    msgIdRef.current += 1;
+    setMessages((prev) => [
+      ...prev,
+      { id: `u-${msgIdRef.current}`, role: "user", text: trimmed },
+    ]);
+    setInput("");
+
+    // If a live voice session is active, send text directly into the active session for unified memory!
+    if (voiceClientRef.current?.isConnected) {
+      const sent = voiceClientRef.current.sendText(trimmed);
+      if (sent) return;
+    }
+
+    setIsThinking(true);
+    try {
+      const res = await sendChatMessage(trimmed);
+      executeClientActions(res.clientActions || []);
+
+      msgIdRef.current += 1;
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `a-${msgIdRef.current}`,
+          role: "assistant",
+          text: res.reply,
+          sources: res.sources || [],
+          executedTools: res.executedTools || [],
+        },
+      ]);
+    } catch (err) {
+      msgIdRef.current += 1;
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `err-${msgIdRef.current}`,
+          role: "assistant",
+          isError: true,
+          text:
+            `Unable to reach the Harsha AI RAG backend (${err.message}).\n\n` +
+            `Run \`npm run server\` locally or configure your deployed backend URL in **⚙️ Settings**.`,
+          sources: ["Connection Diagnostic"],
+        },
+      ]);
+    } finally {
+      setIsThinking(false);
+    }
+  };
+
+  const handleResetConversation = () => {
+    stopVoiceConversation();
+    resetSessionId();
+    setMessages([WELCOME_MESSAGE]);
+    setVoiceError("");
+  };
+
+  const handleSaveBackendUrl = async (e) => {
+    e.preventDefault();
+    setApiBaseUrl(draftBackendUrl);
+    await refreshHealth();
     setShowSettings(false);
   };
 
-  const askQuestion = async (questionText) => {
-    const trimmed = questionText.trim();
-    if (!trimmed || isLoading) return;
+  const isVoiceLive =
+    voiceState === "listening" ||
+    voiceState === "speaking" ||
+    voiceState === "thinking" ||
+    voiceState === "connecting" ||
+    voiceState === "reconnecting";
 
-    msgIdRef.current += 1;
-    const userMsg = {
-      id: `u-${msgIdRef.current}`,
-      role: "user",
-      text: trimmed,
-    };
-
-    setMessages((prev) => [...prev, userMsg]);
-    setInput("");
-    setIsLoading(true);
-
-    const activeCfg = getAgentConnectionConfig();
-    setConnCfg(activeCfg);
-
-    let botReply;
-
-    if (activeCfg.mode !== "local-fallback") {
-      try {
-        const res = await agentRef.current.sendMessage(trimmed, actionHandlers);
-        botReply = {
-          text: res.text,
-          source: `Gemini (${res.modelUsed}) • ${res.mode === "proxy" ? "Server Proxy" : "Direct SDK"}`,
-          executedTools: res.executedTools || [],
-        };
-      } catch (err) {
-        const fallback = generateAIResponse(trimmed);
-        botReply = {
-          text:
-            `*(Gemini API error: ${err.message}. Showing verified local resume response instead.)*\n\n` +
-            fallback.text,
-          source: fallback.source,
-          sectionHref: fallback.sectionHref,
-          followUps: fallback.followUps,
-        };
-      }
-    } else {
-      const fallback = generateAIResponse(trimmed);
-      botReply = {
-        text: fallback.text,
-        source: `${fallback.source} • Add Gemini Key in ⚙️ for full LLM reasoning`,
-        sectionHref: fallback.sectionHref,
-        followUps: fallback.followUps,
-      };
-    }
-
-    msgIdRef.current += 1;
-    const botMsg = {
-      id: `a-${msgIdRef.current}`,
-      role: "assistant",
-      ...botReply,
-    };
-
-    setMessages((prev) => [...prev, botMsg]);
-    setIsLoading(false);
-
-    if (voiceOutput) {
-      const cleanForSpeech = botReply.text
-        .replace(/\*\*|`/g, "")
-        .replace(/[•]/g, "")
-        .slice(0, 750);
-      setIsSpeakingReply(true);
-      speakText(cleanForSpeech, {
-        rate: 1.04,
-        onEnd: () => setIsSpeakingReply(false),
-      });
-    }
-  };
-
-  const handleFormSubmit = (e) => {
-    e.preventDefault();
-    askQuestion(input);
-  };
-
-  const toggleVoiceInput = () => {
-    if (!speechRecSupported) return;
-
-    if (isListening) {
-      recognitionRef.current?.stop();
-      setIsListening(false);
-      return;
-    }
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const rec = new SpeechRecognition();
-    rec.lang = "en-IN";
-    rec.interimResults = false;
-    rec.maxAlternatives = 1;
-
-    rec.onresult = (event) => {
-      const transcript = event.results?.[0]?.[0]?.transcript;
-      if (transcript) {
-        askQuestion(transcript);
-      }
-      setIsListening(false);
-    };
-
-    rec.onerror = () => setIsListening(false);
-    rec.onend = () => setIsListening(false);
-
-    recognitionRef.current = rec;
-    setIsListening(true);
-    rec.start();
-  };
-
-  const clearChat = () => {
-    stopSpeaking();
-    setIsSpeakingReply(false);
-    agentRef.current.resetSession();
-    setMessages((prev) => [prev[0]]);
-  };
-
-  const isGeminiLive = connCfg.mode !== "local-fallback";
+  const statusLabel = isVoiceLive
+    ? `Live Voice • ${voiceState.charAt(0).toUpperCase() + voiceState.slice(1)}`
+    : health?.ok
+    ? `RAG + Gemini Ready (${health.indexedChunks} chunks)`
+    : "Backend Offline";
 
   return (
     <>
-      {/* FLOATING LAUNCHER */}
+      {/* FLOATING INITIALIZATION GREETING CARD + VOICE ORB LAUNCHER */}
       <AnimatePresence>
         {!isOpen && (
-          <motion.button
-            type="button"
-            className="ai-fab-launcher"
-            initial={{ opacity: 0, scale: 0.85, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.85, y: 20 }}
-            onClick={() => setIsOpen(true)}
-            aria-label="Open Harsha Gemini Portfolio Agent"
-          >
-            <div className="ai-fab-avatar-wrap">
-              <img src={profile} alt="Harsha AI Twin" className="ai-fab-avatar" />
-              <span className="ai-fab-online-dot"></span>
-            </div>
-            <div className="ai-fab-text">
-              <span className="ai-fab-title">
-                <FiZap /> Ask Gemini Agent
-              </span>
-              <span className="ai-fab-sub">
-                {isGeminiLive ? `${connCfg.model} Ready` : "Portfolio Copilot"}
-              </span>
-            </div>
-          </motion.button>
+          <div className="harsha-ai-dock">
+            {showWelcomeCard && (
+              <motion.div
+                className="harsha-welcome-toast glass-card"
+                initial={{ opacity: 0, y: 16, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                transition={{ duration: 0.35, delay: 0.5 }}
+              >
+                <div className="welcome-toast-top">
+                  <span className="welcome-badge">
+                    <span className="pulse-dot"></span> Harsha AI Ready
+                  </span>
+                  <button
+                    type="button"
+                    className="welcome-dismiss-btn"
+                    onClick={() => setShowWelcomeCard(false)}
+                    aria-label="Dismiss greeting"
+                  >
+                    <FiX />
+                  </button>
+                </div>
+                <p>
+                  "Hey! Welcome to Harsha's portfolio. I'm <strong>Harsha AI</strong>. Start a voice conversation or ask anything about his projects, internships, and skills."
+                </p>
+                <div className="welcome-toast-actions">
+                  <button
+                    type="button"
+                    className="welcome-voice-btn"
+                    onClick={startVoiceConversation}
+                  >
+                    <FiPhoneCall /> Start Voice Conversation
+                  </button>
+                  <button
+                    type="button"
+                    className="welcome-text-btn"
+                    onClick={() => {
+                      setShowWelcomeCard(false);
+                      setIsOpen(true);
+                    }}
+                  >
+                    Open Chat
+                  </button>
+                </div>
+              </motion.div>
+            )}
+
+            <motion.button
+              type="button"
+              className="ai-fab-launcher"
+              initial={{ opacity: 0, scale: 0.85, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.85, y: 20 }}
+              onClick={() => {
+                setShowWelcomeCard(false);
+                setIsOpen(true);
+              }}
+              aria-label="Open Harsha AI Voice Recruiter Agent"
+            >
+              <div className="ai-fab-avatar-wrap">
+                <img src={profile} alt="Harsha AI" className="ai-fab-avatar" />
+                <span className={`ai-fab-online-dot ${health?.ok ? "ok" : "warn"}`}></span>
+              </div>
+              <div className="ai-fab-text">
+                <span className="ai-fab-title">
+                  <FiZap /> Harsha AI
+                </span>
+                <span className="ai-fab-sub">
+                  {health?.ok ? "Voice & RAG Recruiter Agent" : "Connect Backend"}
+                </span>
+              </div>
+            </motion.button>
+          </div>
         )}
       </AnimatePresence>
 
-      {/* AI COPILOT DRAWER */}
+      {/* EXPANDED HARSHA AI INTERFACE */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
             className="ai-copilot-window glass-card"
-            initial={{ opacity: 0, y: 30, scale: 0.94 }}
+            initial={{ opacity: 0, y: 28, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 30, scale: 0.94 }}
+            exit={{ opacity: 0, y: 28, scale: 0.94 }}
             transition={{ duration: 0.25 }}
           >
             {/* HEADER */}
             <div className="ai-copilot-header">
               <div className="ai-header-identity">
-                <div className={`ai-avatar-ring ${isSpeakingReply ? "speaking" : ""}`}>
-                  <img src={profile} alt="Harsha Gemini Agent" />
+                <div className={`ai-avatar-ring ${voiceState === "speaking" ? "speaking" : ""}`}>
+                  <img src={profile} alt="Harsha AI" />
                 </div>
                 <div>
                   <h4>
-                    Harsha Gemini Agent{" "}
-                    <span className={`ai-badge-live ${isGeminiLive ? "live" : "fallback"}`}>
-                      {isGeminiLive ? "Gemini Active" : "Setup Key"}
+                    Harsha AI{" "}
+                    <span className={`ai-badge-live ${health?.ok || isVoiceLive ? "live" : "fallback"}`}>
+                      {isVoiceLive ? "LIVE VOICE" : health?.ok ? "RAG + LLM" : "Offline"}
                     </span>
                   </h4>
-                  <p>
-                    {isLoading
-                      ? "Agent reasoning & checking docs..."
-                      : isSpeakingReply
-                      ? "Speaking response..."
-                      : "Full access to docs, GitHub & site tools"}
-                  </p>
+                  <p>{statusLabel}</p>
                 </div>
               </div>
 
@@ -322,44 +436,30 @@ export default function AIAssistant({ isOpen, setIsOpen, actionHandlers }) {
                   type="button"
                   className={`ai-ctrl-btn ${showSettings ? "active" : ""}`}
                   onClick={() => setShowSettings(!showSettings)}
-                  title="Configure Gemini API Key / Proxy"
+                  title="Backend Server Settings"
                 >
                   <FiSettings />
                 </button>
                 <button
                   type="button"
-                  className={`ai-ctrl-btn ${voiceOutput ? "active" : ""}`}
-                  onClick={() => {
-                    if (voiceOutput) {
-                      stopSpeaking();
-                      setIsSpeakingReply(false);
-                    }
-                    setVoiceOutput(!voiceOutput);
-                  }}
-                  title={voiceOutput ? "Mute spoken replies" : "Enable spoken replies"}
-                >
-                  {voiceOutput ? <FiVolume2 /> : <FiVolumeX />}
-                </button>
-                <button
-                  type="button"
                   className="ai-ctrl-btn"
-                  onClick={clearChat}
-                  title="Reset conversation"
+                  onClick={handleResetConversation}
+                  title="New Conversation Session"
                 >
                   <FiTrash2 />
                 </button>
                 <button
                   type="button"
                   className="ai-ctrl-btn close"
-                  onClick={handleClose}
-                  aria-label="Close AI Assistant"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Minimize Harsha AI"
                 >
                   <FiX />
                 </button>
               </div>
             </div>
 
-            {/* OPTIONAL SETTINGS PANEL FOR API KEY / PROXY */}
+            {/* BACKEND URL SETTINGS */}
             <AnimatePresence>
               {showSettings && (
                 <motion.form
@@ -367,109 +467,179 @@ export default function AIAssistant({ isOpen, setIsOpen, actionHandlers }) {
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
-                  onSubmit={handleSaveSettings}
+                  onSubmit={handleSaveBackendUrl}
                 >
-                  <div className="ai-settings-title">
-                    <FiKey /> Gemini Agent Connection
-                  </div>
+                  <div className="ai-settings-title">Harsha AI Backend Server</div>
                   <p className="ai-settings-hint">
-                    Reads <code>VITE_GEMINI_API_KEY</code> or <code>VITE_GEMINI_PROXY_URL</code> from{" "}
-                    <code>.env</code> automatically, or store locally in this browser only:
+                    Your <code>GEMINI_API_KEY</code> stays private on the server. Set your local or deployed backend URL:
                   </p>
-                  <input
-                    type="password"
-                    className="ai-settings-input"
-                    placeholder="Gemini API Key (stored in browser localStorage)"
-                    value={draftKey}
-                    onChange={(e) => setDraftKey(e.target.value)}
-                  />
-                  <input
-                    type="url"
-                    className="ai-settings-input"
-                    placeholder="Optional Serverless Proxy URL (recommended for public sites)"
-                    value={draftProxy}
-                    onChange={(e) => setDraftProxy(e.target.value)}
-                  />
                   <div className="ai-settings-row">
-                    <select
-                      className="ai-settings-select"
-                      value={draftModel}
-                      onChange={(e) => setDraftModel(e.target.value)}
-                    >
-                      <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
-                      <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Fastest)</option>
-                      <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
-                    </select>
+                    <input
+                      type="url"
+                      className="ai-settings-input"
+                      placeholder="http://localhost:8787 or https://your-backend.onrender.com"
+                      value={draftBackendUrl}
+                      onChange={(e) => setDraftBackendUrl(e.target.value)}
+                    />
                     <button type="submit" className="ai-settings-save">
                       <FiCheck /> Save
+                    </button>
+                  </div>
+                  <div className="ai-health-mini">
+                    Status: <strong>{health?.ok ? `Connected (${health.chatModel})` : health?.reason || "Disconnected"}</strong>
+                    <button type="button" onClick={refreshHealth} className="mini-refresh-btn">
+                      <FiRefreshCw /> Retry
                     </button>
                   </div>
                 </motion.form>
               )}
             </AnimatePresence>
 
-            {/* MESSAGES AREA */}
-            <div className="ai-copilot-messages">
-              {messages.map((msg) => (
-                <div key={msg.id} className={`ai-msg-row ${msg.role}`}>
-                  {msg.role === "assistant" && (
-                    <img src={profile} alt="Harsha" className="ai-msg-thumb" />
-                  )}
-                  <div className={`ai-msg-bubble ${msg.role}`}>
-                    {msg.executedTools && msg.executedTools.length > 0 && (
-                      <div className="ai-tools-executed">
-                        {msg.executedTools.map((tool, tIdx) => (
-                          <span key={tIdx} className="ai-tool-badge">
-                            <FiZap /> {formatToolLabel(tool)}
-                          </span>
-                        ))}
-                      </div>
-                    )}
+            {/* ANIMATED VOICE ORB & REAL-TIME VOICE CONTROLS */}
+            <div className={`voice-orb-stage ${voiceState}`}>
+              <div
+                className={`voice-orb ${voiceState}`}
+                style={{
+                  transform:
+                    voiceState === "listening" && !isMuted
+                      ? `scale(${1 + micVolume * 0.22})`
+                      : undefined,
+                }}
+              >
+                <div className="orb-inner-waves">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                </div>
+              </div>
 
-                    {renderFormattedText(msg.text)}
+              <div className="voice-stage-info">
+                <span className="voice-stage-title">
+                  {voiceState === "disconnected" && "Autonomous Voice Recruiter"}
+                  {voiceState === "connecting" && "Minting secure ephemeral voice token..."}
+                  {voiceState === "listening" && (isMuted ? "Microphone Muted" : "Listening — speak naturally...")}
+                  {voiceState === "thinking" && "Searching RAG & reasoning..."}
+                  {voiceState === "speaking" && "Harsha AI is speaking (speak anytime to interrupt)"}
+                  {voiceState === "reconnecting" && "Reconnecting Live Voice session..."}
+                  {voiceState === "error" && "Voice connection unavailable"}
+                </span>
 
-                    {msg.role === "assistant" && msg.source && (
-                      <div className="ai-msg-footer">
-                        <a
-                          href={msg.sectionHref || "#home"}
-                          className="ai-source-pill"
-                          onClick={() => {
-                            if (window.innerWidth < 640 && msg.sectionHref) handleClose();
-                          }}
+                <div className="voice-stage-controls">
+                  {!isVoiceLive ? (
+                    <button
+                      type="button"
+                      className="voice-pill-btn start"
+                      onClick={startVoiceConversation}
+                    >
+                      <FiPhoneCall /> Start Voice Conversation
+                    </button>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className={`voice-pill-btn ${isMuted ? "muted" : "active"}`}
+                        onClick={handleToggleMute}
+                      >
+                        {isMuted ? <FiMicOff /> : <FiMic />} {isMuted ? "Unmute" : "Mute"}
+                      </button>
+
+                      {voiceState === "speaking" && (
+                        <button
+                          type="button"
+                          className="voice-pill-btn interrupt"
+                          onClick={handleInterruptSpeech}
                         >
-                          {msg.source} <FiArrowUpRight />
-                        </a>
-                      </div>
-                    )}
+                          <FiVolumeX /> Interrupt
+                        </button>
+                      )}
 
-                    {msg.role === "assistant" && msg.followUps && (
-                      <div className="ai-followups">
-                        {msg.followUps.map((q, idx) => (
-                          <button
-                            key={idx}
-                            type="button"
-                            className="ai-chip-btn"
-                            onClick={() => askQuestion(q)}
-                          >
-                            {q}
-                          </button>
-                        ))}
-                      </div>
+                      <button
+                        type="button"
+                        className="voice-pill-btn end"
+                        onClick={stopVoiceConversation}
+                      >
+                        <FiPhoneOff /> End Voice
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {voiceError && (
+              <div className="ai-voice-error-bar">
+                <span>{voiceError}</span>
+              </div>
+            )}
+
+            {/* CONVERSATION TRANSCRIPT */}
+            <div className="ai-copilot-messages">
+              {messages.map((msg) => {
+                if (msg.role === "system-tool") {
+                  return (
+                    <div key={msg.id} className="ai-tool-event-line">
+                      <FiZap /> {formatToolLabel(msg.tool)}
+                    </div>
+                  );
+                }
+
+                return (
+                  <div key={msg.id} className={`ai-msg-row ${msg.role}`}>
+                    {msg.role === "assistant" && (
+                      <img src={profile} alt="Harsha AI" className="ai-msg-thumb" />
                     )}
+                    <div className={`ai-msg-bubble ${msg.role} ${msg.isError ? "error-bubble" : ""}`}>
+                      {msg.executedTools && msg.executedTools.length > 0 && (
+                        <div className="ai-tools-executed">
+                          {msg.executedTools.map((tool, tIdx) => (
+                            <span key={tIdx} className="ai-tool-badge">
+                              <FiZap /> {formatToolLabel(tool)}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      {renderFormattedText(msg.text)}
+
+                      {msg.role === "assistant" && msg.sources && msg.sources.length > 0 && (
+                        <div className="ai-msg-footer">
+                          <span className="ai-source-label">
+                            Sources: {msg.sources.slice(0, 3).join(" • ")}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+
+              {liveUserDraft && (
+                <div className="ai-msg-row user">
+                  <div className="ai-msg-bubble user draft-bubble">{liveUserDraft}...</div>
+                </div>
+              )}
+
+              {liveAgentDraft && (
+                <div className="ai-msg-row assistant">
+                  <img src={profile} alt="Harsha AI" className="ai-msg-thumb" />
+                  <div className="ai-msg-bubble assistant draft-bubble">
+                    {renderFormattedText(liveAgentDraft)}
                   </div>
                 </div>
-              ))}
+              )}
 
-              {isLoading && (
+              {isThinking && (
                 <div className="ai-msg-row assistant">
-                  <img src={profile} alt="Harsha" className="ai-msg-thumb" />
+                  <img src={profile} alt="Harsha AI" className="ai-msg-thumb" />
                   <div className="ai-msg-bubble assistant ai-thinking-bubble">
                     <span className="thinking-dots">
                       <span></span>
                       <span></span>
                       <span></span>
                     </span>
-                    <span>Consulting full portfolio docs & tools...</span>
+                    <span>Retrieving RAG context & reasoning...</span>
                   </div>
                 </div>
               )}
@@ -477,32 +647,17 @@ export default function AIAssistant({ isOpen, setIsOpen, actionHandlers }) {
               <div ref={scrollEndRef} />
             </div>
 
-            {/* INPUT BAR */}
-            <form className="ai-copilot-input-bar" onSubmit={handleFormSubmit}>
-              {speechRecSupported && (
-                <button
-                  type="button"
-                  className={`ai-mic-btn ${isListening ? "listening" : ""}`}
-                  onClick={toggleVoiceInput}
-                  title={isListening ? "Stop listening" : "Ask by voice"}
-                >
-                  {isListening ? <FiMicOff /> : <FiMic />}
-                </button>
-              )}
-
+            {/* TEXT INTERACTION FALLBACK */}
+            <form className="ai-copilot-input-bar" onSubmit={handleSendText}>
               <input
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder={
-                  isListening
-                    ? "Listening... speak your question"
-                    : "Ask anything or say 'Open Voice-of-Store architecture'..."
-                }
+                placeholder="Ask any open-ended recruiter or technical question..."
                 className="ai-text-input"
               />
 
-              <button type="submit" className="ai-send-btn" disabled={!input.trim() || isLoading}>
+              <button type="submit" className="ai-send-btn" disabled={!input.trim() || isThinking}>
                 <FiSend />
               </button>
             </form>
