@@ -58,7 +58,7 @@ export class VectorStore {
     if (!this.apiKey) return null;
     const ai = new GoogleGenAI({ apiKey: this.apiKey });
     const modelsToTry = Array.from(
-      new Set([this.embeddingModel, "gemini-embedding-001", "text-embedding-004"])
+      new Set([this.embeddingModel, "gemini-embedding-001", "gemini-embedding-2"])
     );
 
     for (const model of modelsToTry) {

@@ -25,6 +25,8 @@ async function waitForHealth() {
 
 try {
   const health = await waitForHealth();
+  const rootRes = await fetch(`http://127.0.0.1:${port}/`);
+  assert.equal(rootRes.status, 200);
   console.log("HEALTH:", JSON.stringify(health));
   assert.equal(health.ok, true);
   assert.equal(health.geminiConfigured, true);

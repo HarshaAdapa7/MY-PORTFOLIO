@@ -273,8 +273,10 @@ export class HarshaAgentOrchestrator {
         break;
       } catch (err) {
         lastError = err;
-        if (err?.status === 404 || /NOT_FOUND|no longer available/i.test(err?.message || "")) {
-          console.warn(`[Agent] Model ${candidateModel} unavailable, trying next candidate...`);
+        const msg = err?.message || "";
+        const retryableStatus = err?.status === 404 || err?.status === 503 || err?.status === 429;
+        if (retryableStatus || /NOT_FOUND|UNAVAILABLE|RESOURCE_EXHAUSTED|no longer available|high demand/i.test(msg)) {
+          console.warn(`[Agent] Model ${candidateModel} returned ${err?.status || "transient error"}, trying next candidate...`);
           continue;
         }
         throw err;

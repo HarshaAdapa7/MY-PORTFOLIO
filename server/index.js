@@ -102,6 +102,38 @@ const initPromise = vectorStore.initialize().then((stats) => {
   return stats;
 });
 
+app.get("/", async (_req, res) => {
+  await initPromise;
+  res.type("html").send(`<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Harsha AI Backend</title>
+    <style>
+      body { font-family: system-ui, sans-serif; background: #0b0f19; color: #f8fafc; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+      .card { max-width: 560px; padding: 28px; border-radius: 16px; background: #111827; border: 1px solid rgba(56,189,248,0.3); }
+      h1 { margin-top: 0; color: #38bdf8; font-size: 1.4rem; }
+      code { background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 6px; color: #a78bfa; }
+      a { color: #38bdf8; }
+      li { margin: 8px 0; color: #cbd5e1; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Harsha AI Backend Server is Running</h1>
+      <p>This port (<code>${PORT}</code>) hosts the RAG, Gemini Agent Orchestrator, and Ephemeral Live Voice API.</p>
+      <ul>
+        <li>Health JSON: <a href="/api/health">/api/health</a> (${vectorStore.chunks.length} indexed chunks)</li>
+        <li>Local Portfolio UI: Run <code>npm run dev</code> and open <a href="http://localhost:5173">http://localhost:5173</a></li>
+        <li>Live Portfolio URL: <a href="https://harshaadapa7.github.io/MY-PORTFOLIO/">https://harshaadapa7.github.io/MY-PORTFOLIO/</a></li>
+      </ul>
+    </div>
+  </body>
+</html>`);
+});
+
+app.get("/favicon.ico", (_req, res) => res.status(204).end());
+
 app.get("/api/health", async (_req, res) => {
   await initPromise;
   res.json({
