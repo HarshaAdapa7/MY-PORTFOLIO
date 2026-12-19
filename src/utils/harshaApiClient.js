@@ -4,6 +4,7 @@
 
 const STORAGE_BACKEND_URL = "harsha_ai_backend_url";
 const STORAGE_SESSION_ID = "harsha_ai_session_id";
+const DEFAULT_PROD_BACKEND_URL = "https://my-portfolio-1-xh76.onrender.com";
 
 export function getApiBaseUrl() {
   const stored =
@@ -17,7 +18,7 @@ export function getApiBaseUrl() {
     return "http://localhost:8787";
   }
 
-  return "";
+  return DEFAULT_PROD_BACKEND_URL;
 }
 
 export function setApiBaseUrl(url) {
