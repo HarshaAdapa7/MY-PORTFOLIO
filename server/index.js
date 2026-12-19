@@ -100,11 +100,21 @@ const orchestrator = new HarshaAgentOrchestrator({
   sessionTtlMinutes: SESSION_TTL_MINUTES,
 });
 
-// Initialize RAG index on startup
-const initPromise = vectorStore.initialize().then((stats) => {
+// Initialize RAG index on startup + precompute static voice seed snapshot
+let cachedVoiceSeed = "";
+const initPromise = vectorStore.initialize().then(async (stats) => {
   console.log(
     `[RAG] Initialized ${stats.totalChunks} semantic chunks | Semantic Embeddings: ${stats.hasSemanticEmbeddings} (${stats.embeddingModel})`
   );
+  try {
+    const coreChunks = await vectorStore.search(
+      "Harsha Adapa overview internships projects skills education achievements",
+      { topK: 6, category: "all" }
+    );
+    cachedVoiceSeed = coreChunks.map((c) => `[${c.source}]\n${c.text}`).join("\n\n");
+  } catch (err) {
+    console.warn("[Voice Seed] Precompute skipped:", err.message);
+  }
   return stats;
 });
 
@@ -243,12 +253,12 @@ app.post("/api/voice/ephemeral-token", async (_req, res) => {
       });
     }
 
-    // Seed Live voice session with core executive facts + instruct it to invoke search_harsha_knowledge for deep details
-    const coreChunks = await vectorStore.search("Harsha Adapa overview internships projects skills education achievements", {
-      topK: 6,
-      category: "all",
-    });
-    const voiceSeed = coreChunks.map((c) => `[${c.source}]\n${c.text}`).join("\n\n");
+    const voiceSeed =
+      cachedVoiceSeed ||
+      vectorStore.chunks
+        .slice(0, 6)
+        .map((c) => `[${c.source}]\n${c.text}`)
+        .join("\n\n");
 
     const ai = new GoogleGenAI({
       apiKey: GEMINI_API_KEY,

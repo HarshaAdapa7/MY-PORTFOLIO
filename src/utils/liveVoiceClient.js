@@ -82,6 +82,7 @@ export class GeminiLiveVoiceSession {
     this.micStream = null;
     this.inputCtx = null;
     this.processorNode = null;
+    this.silentGainNode = null;
     this.outputCtx = null;
     this.nextPlaybackTime = 0;
     this.activeSources = new Set();
@@ -89,6 +90,7 @@ export class GeminiLiveVoiceSession {
     this.isConnected = false;
     this.manualDisconnect = false;
     this.reconnectAttempts = 0;
+    this.hasGreeted = false;
   }
 
   async connect() {
@@ -96,7 +98,18 @@ export class GeminiLiveVoiceSession {
     this.onStateChange?.("connecting");
 
     try {
-      // 1. Request microphone permission cleanly first
+      // Unlock AudioContext synchronously during the click gesture before any awaits
+      // Uses native system sampleRate (e.g. 48kHz) and resamples 24kHz Gemini buffers cleanly
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!this.outputCtx || this.outputCtx.state === "closed") {
+        this.outputCtx = new AudioCtx();
+      }
+      if (this.outputCtx.state === "suspended") {
+        this.outputCtx.resume().catch(() => {});
+      }
+      this.nextPlaybackTime = this.outputCtx.currentTime;
+
+      // 1. Request microphone permission cleanly
       if (!navigator.mediaDevices?.getUserMedia) {
         throw new Error("Microphone access is not supported in this browser.");
       }
@@ -115,13 +128,8 @@ export class GeminiLiveVoiceSession {
         apiVersion: "v1alpha",
       });
 
-      // 3. Prepare output audio context (24kHz PCM from Gemini Live)
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      this.outputCtx = new AudioCtx({ sampleRate: 24000 });
-      this.nextPlaybackTime = this.outputCtx.currentTime;
-
-      // 4. Open Live API WebSocket session
-      this.session = await ai.live.connect({
+      // 3. Open Live API WebSocket session
+      const session = await ai.live.connect({
         model,
         config: {
           responseModalities: [Modality.AUDIO],
@@ -153,6 +161,19 @@ export class GeminiLiveVoiceSession {
           },
         },
       });
+
+      this.session = session;
+
+      // Speak a concise welcome greeting once connected so the user immediately hears Live Voice
+      if (!this.hasGreeted && this.session && this.isConnected) {
+        this.hasGreeted = true;
+        this.onStateChange?.("thinking");
+        this.session.sendClientContent({
+          turns:
+            "Greet the visitor warmly in two short sentences as Harsha AI, Harsha Adapa's AI representative, and invite them to ask about Harsha's projects, internships, or skills.",
+          turnComplete: true,
+        });
+      }
     } catch (err) {
       this.cleanupAudio();
       this.onStateChange?.("error");
@@ -162,17 +183,22 @@ export class GeminiLiveVoiceSession {
   }
 
   #startMicStream() {
-    if (!this.micStream || !this.session) return;
+    if (!this.micStream) return;
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     this.inputCtx = new AudioCtx();
+    if (this.inputCtx.state === "suspended") {
+      this.inputCtx.resume().catch(() => {});
+    }
+
     const source = this.inputCtx.createMediaStreamSource(this.micStream);
     const processor = this.inputCtx.createScriptProcessor(2048, 1, 1);
+    const silentGain = this.inputCtx.createGain();
+    silentGain.gain.value = 0;
 
     processor.onaudioprocess = (event) => {
       if (!this.isConnected || this.isMuted || !this.session) return;
       const inputData = event.inputBuffer.getChannelData(0);
 
-      // Compute RMS volume level for animated voice orb
       let sumSq = 0;
       for (let i = 0; i < inputData.length; i += 1) {
         sumSq += inputData[i] * inputData[i];
@@ -194,18 +220,18 @@ export class GeminiLiveVoiceSession {
     };
 
     source.connect(processor);
-    processor.connect(this.inputCtx.destination);
+    processor.connect(silentGain);
+    silentGain.connect(this.inputCtx.destination);
     this.processorNode = processor;
+    this.silentGainNode = silentGain;
   }
 
   async #handleServerMessage(message) {
-    // 1. Handle Barge-in / Interruption
     if (message.serverContent?.interrupted) {
       this.interruptPlayback();
       this.onStateChange?.("listening");
     }
 
-    // 2. Handle Live Transcriptions
     const inputTx = message.serverContent?.inputTranscription?.text;
     if (inputTx) {
       this.onUserTranscript?.(inputTx);
@@ -216,7 +242,6 @@ export class GeminiLiveVoiceSession {
       this.onAgentTranscript?.(outputTx);
     }
 
-    // 3. Handle Audio Output Chunks
     const parts = message.serverContent?.modelTurn?.parts || [];
     for (const part of parts) {
       if (part.inlineData?.data) {
@@ -225,7 +250,6 @@ export class GeminiLiveVoiceSession {
       }
     }
 
-    // 4. Handle Tool Calls inside Live Audio Session (RAG + Website Control)
     if (message.toolCall?.functionCalls?.length) {
       this.onStateChange?.("thinking");
       const functionResponses = [];
@@ -247,7 +271,6 @@ export class GeminiLiveVoiceSession {
       }
     }
 
-    // 5. Turn Completion
     if (message.serverContent?.turnComplete) {
       this.onTurnComplete?.();
       if (this.activeSources.size === 0 && !this.isMuted) {
@@ -328,6 +351,7 @@ export class GeminiLiveVoiceSession {
     }
 
     const float32 = base64Pcm24kToFloat32(base64Pcm);
+    // Gemini Live sends 24kHz PCM; AudioContext at native rate resamples 24kHz buffer automatically
     const buffer = this.outputCtx.createBuffer(1, float32.length, 24000);
     buffer.getChannelData(0).set(float32);
 
@@ -385,10 +409,12 @@ export class GeminiLiveVoiceSession {
   cleanupAudio() {
     try {
       this.processorNode?.disconnect();
+      this.silentGainNode?.disconnect();
     } catch {
       // ignore
     }
     this.processorNode = null;
+    this.silentGainNode = null;
 
     if (this.micStream) {
       this.micStream.getTracks().forEach((t) => t.stop());
@@ -410,6 +436,7 @@ export class GeminiLiveVoiceSession {
   disconnect() {
     this.manualDisconnect = true;
     this.isConnected = false;
+    this.hasGreeted = false;
     try {
       this.session?.close?.();
     } catch {
